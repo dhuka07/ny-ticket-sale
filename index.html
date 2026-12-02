@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMJK NYE Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive but practical — a busy sales desk on a community night.
+   IDEA: the box-office counter: the hall's own seating plan is the ticket board.
+   PICTURE: the DMJK hall floor plan, every chair clickable, sold chairs filled.
+   COLOUR and TYPE: the ticket's cream, plum, marigold, sky blue, magenta; Baloo 2 + Nunito Sans.
+   LAYOUT: stock tiles, then map beside the sale form; orders and settings on their own tabs. */
+:root{color-scheme:light dark;
+--bg:light-dark(#feeac7,#1f1733);--card:light-dark(#fff8ea,#2b2045);--ink:light-dark(#2c2457,#fdeccc);--mute:light-dark(#6e5a72,#c4b3c8);
+--line:light-dark(#f0cf98,#45365f);--plum:light-dark(#88267b,#e08ad6);--plumbg:#88267b;--gold:#faa332;--sky:#00a9d5;--mag:#ed1b84;--yel:#fec729;--ok:#2f8a4a;
+--seat:light-dark(#fff,#33264f);--wall:light-dark(#4b4652,#8a8291)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Montserrat",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka",system-ui,sans-serif;line-height:1.05;margin:0}
+
+
+
+.navband{background:var(--plumbg);color:#fff;display:flex;align-items:flex-end;gap:0 18px;flex-wrap:wrap;padding:14px max(4vw,16px) 0;position:relative}
+.navband:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(var(--mag) 0 3px,var(--yel) 3px 6px,var(--sky) 6px 9px)}
+.top h1{font-size:24px;font-weight:700;padding-bottom:10px;width:100%}.top h1 span{color:var(--yel)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--plumbg)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px max(4vw,16px) 40px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;overflow:hidden}.st .m{flex:1;padding:12px 14px}
+.stub{flex:none;writing-mode:vertical-rl;text-align:center;color:#fff;font:700 15px/1 "Fredoka",sans-serif;letter-spacing:.04em;padding:8px 7px;border-left:2px dashed #fff8}
+.st b{display:block;font:800 clamp(22px,3.4vw,32px)/1 "Fredoka",sans-serif;white-space:nowrap}
+.st span{font-size:13px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%}
+.note{padding:10px 14px;border-radius:12px;background:light-dark(#fde7c2,#4a3214);margin-bottom:14px;font-size:15px}
+.note:empty{display:none}
+.sell{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mapbox{overflow-x:auto}.mapbox svg{display:block;width:100%;min-width:620px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 2px 0}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:3px;border:1.5px solid var(--plum);vertical-align:-1px;margin-right:5px}
+svg .s rect{fill:var(--seat);stroke:var(--plum);stroke-width:1.4;cursor:pointer}
+svg .s text{font:700 9.5px "Montserrat",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg .s:hover rect{stroke-width:2.6}
+svg .s.sel rect{fill:var(--yel);stroke:#b88600}svg .s.sel text{fill:#2a1230}
+svg .s.sold rect{fill:var(--plumbg);stroke:var(--plumbg)}svg .s.sold text{fill:#fff}
+svg .s.blk rect{fill:url(#hatch);stroke:var(--mute)}
+svg .s.hit rect{stroke:var(--mag);stroke-width:3.5}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font:16px "Montserrat",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.qty{display:flex;align-items:center;gap:6px}.qty input{text-align:center;padding:10px 4px}
+.qty button{flex:none;width:44px}
+button{font:800 15px "Montserrat",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--mag);box-shadow:0 3px 0 #b30f62;border-color:var(--mag);color:#fff;width:100%;font-size:17px;margin-top:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}.seg button[aria-pressed=true]{background:var(--plumbg);border-color:var(--plumbg);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center;font-size:14px;color:var(--mute)}
+.chip{background:var(--yel);color:#2a1230;border-radius:8px;padding:3px 8px;font-weight:800;border:0;min-height:30px}
+.sum{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+.sum div{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sum .tot{font:800 26px "Fredoka",sans-serif;margin-top:4px}
+.done{border:2px solid var(--ok);border-radius:14px;padding:12px;margin-top:12px;background:light-dark(#e9f6ec,#183022)}
+.done:empty{display:none}
+.err{color:var(--mag);font-weight:800;font-size:14px;min-height:20px;margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tools input{flex:1 1 220px;width:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.cx td{opacity:.5;text-decoration:line-through}tr.cx td:last-child{text-decoration:none}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--line);white-space:nowrap}
+.tag.unpaid{background:var(--gold);color:#2a1230}
+td button{min-height:36px;padding:4px 10px;font-size:13px}
+.muted{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+textarea{width:100%;font:16px "Montserrat",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:8px;font-size:14px}.who button{min-height:36px;padding:4px 12px;background:transparent;color:#fff;border-color:#fff8}
+.gate{max-width:560px;margin:0 auto 20px;text-align:left}
+body.out .stats,body.out #v-sell,body.out #v-orders,body.out #v-settings,body.out nav,body.out .cart{display:none!important}
+@media(max-width:700px){.who{width:100%;margin:0;padding:0 0 8px;font-size:13px;order:1}.who span{flex:1;overflow:hidden;text-overflow:ellipsis}nav{order:2}}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.sell{grid-template-columns:minmax(0,1fr)}}
+.mob{display:none}.cart{display:none}
+.sect{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px}.sect button{padding:6px 4px;font-size:14px;line-height:1.15}
+.sect button[aria-pressed=true]{background:var(--plumbg);border-color:var(--plumbg);color:#fff}
+.blk-t{font-weight:800;font-size:14px;margin:12px 0 6px;display:flex;justify-content:space-between;gap:8px}.blk-t span{color:var(--mute);font-weight:600}
+.sg{display:grid;gap:5px}
+.sb{min-height:42px;padding:0;border-radius:8px;border:1.5px solid var(--plum);background:var(--seat);color:var(--ink);font:800 15px "Montserrat",sans-serif}
+.sb.sel{background:var(--yel);border-color:#b88600;color:#2c2457}.sb.sold{background:var(--plumbg);border-color:var(--plumbg);color:#fff;opacity:.85}
+.sb.blk{background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--seat) 4px 8px);border-color:var(--mute);color:var(--mute)}
+.sb.hit{outline:3px solid var(--mag);outline-offset:1px}
+.stage-h{text-align:center;font-weight:800;font-size:13px;color:#2a1230;background:var(--gold);border-radius:8px;padding:6px;margin-top:10px}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:700px){
+ .top h1{font-size:20px;padding-bottom:6px}nav a{padding:10px 12px}
+ .wrap{padding:12px 12px 120px}
+ .stats{gap:8px;margin-bottom:12px}.st{padding:9px 11px}.st b{font-size:22px}.st span{font-size:12px}
+ .panel{padding:12px;border-radius:14px}.sell{gap:12px}
+ .mob{display:block}.mapbox{display:none}.mapbox.show{display:block}.mapbox svg{min-width:0}
+ .maphead p{display:none}
+ .cart{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--plumbg);color:#fff;box-shadow:0 -4px 16px #0003}
+ .cart[hidden],.formseen .cart{display:none!important}.cart div{flex:1;font-size:14px;line-height:1.3}.cart b{font:800 20px "Fredoka",sans-serif;display:block}
+ .cart button{background:var(--mag);border-color:var(--mag);color:#fff;flex:none}
+ td button,td select{min-height:44px}
+ .tools select,.tools button{flex:1 1 auto}
+}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:800}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){svg .s rect{transition:fill .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="navband"><h1>New Year’s Eve 2027 <span>· Ticket desk</span></h1><nav><a href="#sell">Sell tickets</a><a href="#orders">Orders</a><a href="#settings">Settings</a></nav><div class="who" id="who"></div></div>
+</header>
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="note" id="note">Connecting…</div>
+  <section class="panel gate" id="gate" hidden>
+    <h2 style="font-size:28px">Volunteer sign-in</h2>
+    <p id="gatemsg">Sign in with the Google account the organizer added to the volunteer list.</p>
+    <button type="button" class="go" id="signin" style="max-width:340px">Sign in with Google</button>
+    <button type="button" id="gout" hidden>Sign in with a different account</button>
+    <div class="err" id="gerr"></div>
+  </section>
+
+  <section id="v-sell">
+    <div class="sell">
+      <div class="panel">
+        <div class="maphead"><h2 style="font-size:24px">Pick chairs</h2>
+        <p class="muted" style="margin:2px 0 8px">Tap a free chair to add it. Tap a sold chair to see who bought it. Adult and kid tickets are general admission on the floor.</p></div>
+        <div class="mob"><div class="sect" id="sect"><button type="button" data-s="right" aria-pressed="true">Right<br>1–71</button><button type="button" data-s="left" aria-pressed="false">Left<br>72–150</button><button type="button" data-s="back" aria-pressed="false">Back<br>151–200</button><button type="button" data-s="all" aria-pressed="false">Whole<br>hall</button></div><div id="grids"></div></div>
+        <div class="mapbox"><svg id="map" viewBox="10 392 940 748" role="img" aria-label="Hall seating plan with 200 numbered chairs"></svg></div>
+        <div class="legend"><span><i></i>Available</span><span><i style="background:var(--yel);border-color:#b88600"></i>In this sale</span><span><i style="background:var(--plumbg)"></i>Sold</span><span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);border-color:var(--mute)"></i>Held back</span></div>
+        <div id="seatinfo" class="muted" style="margin-top:8px"></div>
+      </div>
+      <form class="panel" id="sale" autocomplete="off">
+        <h2 style="font-size:24px">New sale</h2>
+        <label for="f-name">Buyer name</label><input id="f-name" required>
+        <div class="two">
+          <div><label for="f-phone">Phone (optional)</label><input id="f-phone" type="tel" inputmode="tel"></div>
+          <div><label for="f-email">Email (optional)</label><input id="f-email" type="email"></div>
+        </div>
+        <div class="two">
+          <div><label for="f-ad">Adult (floor)</label><div class="qty"><button type="button" data-step="f-ad:-1" aria-label="One fewer adult">−</button><input id="f-ad" type="number" min="0" value="0" inputmode="numeric"><button type="button" data-step="f-ad:1" aria-label="One more adult">+</button></div></div>
+          <div><label for="f-kd">Kid (floor)</label><div class="qty"><button type="button" data-step="f-kd:-1" aria-label="One fewer kid">−</button><input id="f-kd" type="number" min="0" value="0" inputmode="numeric"><button type="button" data-step="f-kd:1" aria-label="One more kid">+</button></div></div>
+        </div>
+        <label for="f-seats">Chairs</label>
+        <div class="chips" id="chips"></div>
+        <input id="f-seats" placeholder="Or type numbers, e.g. 12-15, 40" style="margin-top:6px">
+        <label>Payment</label>
+        <div class="seg" id="pay"><button type="button" aria-pressed="true" data-m="Cash">Cash</button><button type="button" aria-pressed="false" data-m="Unpaid">Hold, unpaid</button></div>
+        <label for="f-tix">Printed ticket numbers handed out <span style="color:var(--mag)">*</span></label><input id="f-tix" required placeholder="e.g. 0141–0144">
+        <div class="sum" id="sum"></div>
+        <button class="go" id="go" type="submit">Record sale</button>
+        <div class="err" id="err" role="alert"></div>
+        <div class="done" id="done"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-orders" hidden>
+    <div class="tools"><input id="q" type="search" placeholder="Search name, phone, order # or chair number"><select id="fl" style="width:auto"><option value="">All orders</option><option value="Unpaid">Unpaid holds</option><option value="cx">Cancelled</option></select><button id="csv" type="button">Copy as spreadsheet</button></div>
+    <div class="err" id="oerr"></div>
+    <div class="panel scroll"><table class="stack" id="otable"><thead><tr><th>Order</th><th>Buyer</th><th class="n">Adult</th><th class="n">Kid</th><th>Chairs</th><th class="n">Total</th><th>Payment</th><th>Sold by</th><th></th></tr></thead><tbody></tbody></table><p class="muted" id="oempty"></p></div>
+  </section>
+
+  <section id="v-settings" hidden>
+    <div class="panel" style="max-width:640px">
+      <h2 style="font-size:24px">Prices and capacity</h2>
+      <p class="muted">Only organizers can change these. Totals on new sales use the prices saved here; past orders keep the price they were sold at.</p>
+      <div class="two"><div><label for="p-chair">Chair price ($)</label><input id="p-chair" type="number" min="0" step="0.01"></div><div><label for="p-ad">Adult floor price ($)</label><input id="p-ad" type="number" min="0" step="0.01"></div></div>
+      <div class="two"><div><label for="p-kd">Kid floor price ($)</label><input id="p-kd" type="number" min="0" step="0.01"></div><div></div></div>
+      <div class="two"><div><label for="c-ad">Adult floor capacity</label><input id="c-ad" type="number" min="0"></div><div><label for="c-kd">Kid floor capacity</label><input id="c-kd" type="number" min="0"></div></div>
+      <button class="go" id="savecfg" type="button" style="background:var(--plumbg);border-color:var(--plumbg)">Save settings</button>
+      <div class="err" id="serr"></div>
+      <h3 style="font-size:20px;margin-top:22px">Hold chairs back</h3>
+      <p class="muted">Turn this on, then tap chairs on the Sell map to hold them for committee, guests or accessibility. Tap again to release.</p>
+      <button type="button" id="blk" aria-pressed="false">Hold mode: off</button>
+      <h3 style="font-size:20px;margin-top:22px">Volunteers who can sell</h3>
+      <p class="muted">One Google email per line. Each volunteer signs in with that account. Organizers listed in firebase-config.js always have access.</p>
+      <textarea id="vols" rows="7" placeholder="volunteer1@gmail.com&#10;volunteer2@gmail.com"></textarea>
+      <button class="go" id="savevols" type="button" style="background:var(--plumbg);border-color:var(--plumbg)">Save volunteer list</button>
+      <div class="err" id="verr"></div>
+    </div>
+  </section>
+</main>
+<div class="cart" id="cart" hidden><div id="cartt"></div><button type="button" id="cartgo">Checkout ↓</button></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const CHAIRS=200, DEF={adultCap:250,kidCap:100};
+
+/* ---- seat coordinates traced from the DMJK layout ---- */
+const SEATS=[];const row=(s,c,xs,y)=>{for(let i=0;i<c;i++)SEATS.push({n:s+i,x:xs[i],y})};
+const R=[754,779,804,829,854,879],L=[78,103,128,153,178,203,228,253,279],T=[389,415,441,467,493,519,545,571,597,622,648],TR=[754,780,806,831,856];
+[[1,940],[7,900],[13,859],[19,819],[25,778],[31,738],[37,697]].forEach(([s,y])=>row(s,6,R,y));
+row(43,5,R.slice(1),657);[[48,617],[54,576],[60,534],[66,491]].forEach(([s,y])=>row(s,6,R,y));
+row(72,4,L.slice(4),894);row(76,5,L.slice(4),853);row(81,5,L.slice(4),813);row(86,5,L.slice(4),772);
+row(91,7,L.slice(2),731);row(98,9,L,690);row(107,8,L,650);
+[[115,609],[124,569],[133,528],[142,489]].forEach(([s,y])=>row(s,9,L,y));
+row(151,11,T,452);row(162,11,T,414);row(173,5,TR,452);row(178,5,TR,414);row(183,9,L,452);row(192,9,L,414);
+
+const BLOCKS={right:[{t:'Right side',xs:R,a:1,b:71,stage:1}],left:[{t:'Left side',xs:L,a:72,b:150,stage:1}],
+ back:[{t:'Back left',xs:L,a:183,b:200},{t:'Back centre',xs:T,a:151,b:172},{t:'Back right',xs:TR,a:173,b:182}]};
+const secOf=n=>n<=71?'right':n<=150?'left':'back';
+const phone=matchMedia('(max-width:700px)');let sect='right';
+function buildGrids(){if(sect==='all'){$('#grids').innerHTML='<p class="muted" style="margin:0">Tap any part of the hall to zoom in to that section.</p>';return}
+ $('#grids').innerHTML=BLOCKS[sect].map(bk=>{const ss=SEATS.filter(s=>s.n>=bk.a&&s.n<=bk.b);const ys=[...new Set(ss.map(s=>s.y))].sort((p,q)=>p-q);
+  return `<div class="blk-t">${bk.t}<span>${bk.a}–${bk.b}</span></div><div class="sg" style="grid-template-columns:repeat(${bk.xs.length},minmax(0,1fr))">`+
+  ss.map(s=>`<button type="button" class="sb" data-n="${s.n}" id="b${s.n}" style="grid-column:${bk.xs.indexOf(s.x)+1};grid-row:${ys.indexOf(s.y)+1}">${s.n}</button>`).join('')+'</div>'+(bk.stage?'<div class="stage-h">Stage end ↓</div>':'')}).join('')+(sect==='back'?'<div class="stage-h">Floor seating &amp; stage this way ↓</div>':'')}
+function setSect(v,hit){sect=v;$('#sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===v));
+ document.querySelector('.mapbox').classList.toggle('show',v==='all');buildGrids();renderMap();
+ if(hit){const b=document.getElementById('b'+hit);if(b){b.classList.add('hit');b.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>b.classList.remove('hit'),1800)}}}
+const map=$('#map');
+map.innerHTML=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--seat)"/><line y2="5" stroke="var(--mute)" stroke-width="2"/></pattern></defs>
+<g fill="none" stroke="var(--wall)" stroke-width="5" stroke-linejoin="round">
+<path d="M14 396V468H290M363 468H668M745 468H944V396"/><path d="M57 470V795H158V950L192 1052H375V1133H785"/><path d="M898 470V1133"/></g>
+<rect x="363" y="472" width="305" height="478" fill="var(--gold)" opacity=".9"/>
+<text x="515" y="700" text-anchor="middle" style="font:800 20px 'Fredoka',sans-serif" fill="#2a1230">FLOOR SEATING</text>
+<text x="515" y="724" text-anchor="middle" style="font:700 13px 'Montserrat',sans-serif" fill="#2a1230">Adult &amp; kid · general admission</text>
+<rect x="377" y="1022" width="366" height="106" fill="var(--gold)"/>
+<text x="560" y="1082" text-anchor="middle" style="font:800 20px 'Fredoka',sans-serif" fill="#2a1230">STAGE</text>
+${[[282,663],[668,663],[750,663],[282,945],[661,1022],[364,663]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--gold)"/>`).join('')}
+${SEATS.map(s=>`<g class="s" data-n="${s.n}" id="s${s.n}" tabindex="0" role="button" aria-label="Chair ${s.n}"><rect x="${s.x-11}" y="${s.y-9.5}" width="22" height="19" rx="2"/><text x="${s.x}" y="${s.y+3.5}">${s.n}</text></g>`).join('')}`;
+
+/* ---- state ---- */
+let fs=null,me=null,meName='',canWrite=false,isAdmin=false,ready=false,unsubs=[];
+let orders=new Map(),seats=new Map(),cfg={},sel=new Set(),method='Cash',blockMode=false,names={};
+const active=()=>[...orders.values()].filter(o=>o.status!=='cancelled');
+const price=k=>+(cfg.prices?.[k]||0);
+const cap=k=>+(cfg[k]??DEF[k]);
+
+function totals(){let a=0,k=0,rev=0,unpaid=0;for(const o of active()){a+=+o.adults||0;k+=+o.kids||0;if(o.method==='Unpaid')unpaid+=+o.total||0;else rev+=+o.total||0}
+  let c=0,b=0;for(const v of seats.values()){if(v.order)c++;else if(v.blocked)b++}return{a,k,c,b,rev,unpaid}}
+
+function renderStats(){const t=totals();
+  const tile=(lab,v,max,col,stub)=>`<div class="st"><div class="m"><b>${v}<small style="font-size:.55em;color:var(--mute)"> / ${max}</small></b><span>${lab} · ${Math.max(0,max-v)} left</span><div class="bar"><i style="width:${Math.min(100,max?v/max*100:0)}%;background:${col}"></i></div></div><div class="stub" style="background:${col}">${stub}</div></div>`;
+  $('#stats').innerHTML=tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
+  `<div class="st"><div class="m"><b>${money(t.rev)}</b><span>Cash collected${t.unpaid?` · ${money(t.unpaid)} on hold`:''}</span></div><div class="stub" style="background:var(--mag)">CASH</div></div>`}
+
+function renderMap(){for(const s of SEATS){const g=document.getElementById('s'+s.n),v=seats.get(String(s.n));
+  g.classList.toggle('sold',!!v?.order);g.classList.toggle('blk',!v?.order&&!!v?.blocked);g.classList.toggle('sel',sel.has(s.n));
+  g.setAttribute('aria-label',`Chair ${s.n}, ${v?.order?'sold':v?.blocked?'held':sel.has(s.n)?'selected':'available'}`);
+  const b=document.getElementById('b'+s.n);if(b){b.className='sb'+(v?.order?' sold':!v?.order&&v?.blocked?' blk':'')+(sel.has(s.n)?' sel':'');b.setAttribute('aria-label',g.getAttribute('aria-label'))}}}
+
+function quote(){const a=+$('#f-ad').value||0,k=+$('#f-kd').value||0,c=sel.size;
+  return{a,k,c,total:a*price('adult')+k*price('kid')+c*price('chair')}}
+function renderSum(){const q=quote();
+  $('#chips').innerHTML=sel.size?[...sel].sort((x,y)=>x-y).map(n=>`<button type="button" class="chip" data-un="${n}" aria-label="Remove chair ${n}">${n} ×</button>`).join(''):'No chairs picked';
+  const line=(l,n,p)=>n?`<div><span>${n} × ${l}</span><span>${money(n*p)}</span></div>`:'';
+  $('#sum').innerHTML=line('chair',q.c,price('chair'))+line('adult floor',q.a,price('adult'))+line('kid floor',q.k,price('kid'))+
+   `<div class="tot"><span>Total</span><span>${money(q.total)}</span></div>`;
+  const bits=[q.c&&`${q.c} chair${q.c>1?'s':''}`,q.a&&`${q.a} adult`,q.k&&`${q.k} kid`].filter(Boolean);
+  $('#cart').hidden=!bits.length||!$('#v-orders').hidden||!$('#v-settings').hidden;
+  $('#cartt').innerHTML=`<b>${money(q.total)}</b>${esc(bits.join(' · '))}`;
+  $('#sum').innerHTML+=''+(cfg.prices?'':`<div class="muted">Prices aren't set yet — add them under Settings.</div>`)}
+
+function sellerName(o){return o.byName||'Volunteer'}
+
+function fmtTime(ms){return new Date(ms).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function renderOrders(){const q=$('#q').value.trim().toLowerCase(),f=$('#fl').value;
+  let list=[...orders.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+  if(f==='cx')list=list.filter(o=>o.status==='cancelled');else if(f)list=list.filter(o=>o.status!=='cancelled'&&o.method===f);
+  if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(String).includes(q));
+  $('#otable tbody').innerHTML=list.map(o=>{const cx=o.status==='cancelled';
+    const act=!canWrite||cx?(cx?'<span class="tag">Cancelled</span>':''):(o.method==='Unpaid'?`<button type="button" data-paid="${esc(o.id)}">Mark paid (cash)</button> `:'')+`<button type="button" data-cx="${esc(o.id)}">Cancel</button>`;
+    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tix ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
+  $('#oempty').textContent=list.length?'':orders.size?'No orders match.':'No sales yet. Recorded sales show up here for every volunteer.'}
+
+function renderAll(){renderStats();renderMap();renderSum();renderOrders()}
+
+/* ---- routing ---- */
+function route(){const v=['sell','orders','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'sell';
+  for(const k of ['sell','orders','settings'])$('#v-'+k).hidden=k!==v;if(typeof renderSum==='function'&&$('#sum'))try{renderSum()}catch(e){}
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);route();
+
+/* ---- map interaction ---- */
+function seatClick(n,fromMap){if(fromMap&&phone.matches&&sect==='all'){setSect(secOf(n),n);return}
+  const v=seats.get(String(n));$('#seatinfo').textContent='';
+  if(blockMode){if(!canWrite||v?.order)return;const ref=doc(fs,'seats',String(n));(v?.blocked?deleteDoc(ref):setDoc(ref,{blocked:true,at:Date.now()})).catch(e=>$('#seatinfo').textContent='Could not change that chair: '+e.message);return}
+  if(v?.order){const o=orders.get(v.order);$('#seatinfo').textContent=o?`Chair ${n} — sold to ${o.name}${o.phone?' ('+o.phone+')':''}, order ${o.id}.`:`Chair ${n} is sold.`;return}
+  if(v?.blocked){$('#seatinfo').textContent=`Chair ${n} is held back. Release it in Settings → Hold mode first.`;return}
+  sel.has(n)?sel.delete(n):sel.add(n);renderMap();renderSum()}
+map.addEventListener('click',e=>{const g=e.target.closest('.s');if(g)seatClick(+g.dataset.n,1)});
+$('#grids').addEventListener('click',e=>{const b=e.target.closest('.sb');if(b)seatClick(+b.dataset.n)});
+$('#sect').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSect(b.dataset.s)});
+$('#cartgo').addEventListener('click',()=>{$('#sale').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#f-name').value?$('#go').focus():$('#f-name').focus({preventScroll:true}),400)});
+map.addEventListener('keydown',e=>{const g=e.target.closest('.s');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();seatClick(+g.dataset.n)}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){sel.delete(+b.dataset.un);renderMap();renderSum()}});
+$('#f-seats').addEventListener('change',e=>{const bad=[];for(const part of e.target.value.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m){bad.push(part);continue}
+  const a=+m[1],b=+(m[2]||m[1]);for(let n=Math.min(a,b);n<=Math.max(a,b);n++){const v=seats.get(String(n));if(n<1||n>CHAIRS||v?.order||v?.blocked)bad.push(n);else sel.add(n)}}
+  e.target.value='';$('#err').textContent=bad.length?'Not available: '+bad.slice(0,12).join(', '):'';renderMap();renderSum()});
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const[id,d]=b.dataset.step.split(':');const i=$('#'+id);i.value=Math.max(0,(+i.value||0)+ +d);renderSum()}));
+['#f-ad','#f-kd'].forEach(s=>$(s).addEventListener('input',renderSum));
+$('#pay').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;method=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+/* ---- record a sale ---- */
+const code=()=>'NYE-'+Date.now().toString(36).slice(-4).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+$('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#err');err.textContent='';
+  if(!fs||!canWrite){err.textContent='Sign in with a volunteer account to record sales.';return}
+  const name=$('#f-name').value.trim(),q=quote(),t=totals();
+  if(!name){err.textContent='Add the buyer’s name.';$('#f-name').focus();return}
+  if(!q.a&&!q.k&&!q.c){err.textContent='Add at least one ticket or chair.';return}
+  if(!$('#f-tix').value.trim()){err.textContent='Add the printed ticket numbers you handed over.';$('#f-tix').focus();return}
+  if(t.a+q.a>cap('adultCap')){err.textContent=`Only ${cap('adultCap')-t.a} adult floor tickets left.`;return}
+  if(t.k+q.k>cap('kidCap')){err.textContent=`Only ${cap('kidCap')-t.k} kid floor tickets left.`;return}
+  const go=$('#go');go.disabled=true;go.textContent='Saving…';
+  const nums=[...sel].sort((x,y)=>x-y),id=code();
+  try{
+    const o={name,phone:$('#f-phone').value.trim(),email:$('#f-email').value.trim(),adults:q.a,kids:q.k,chairs:nums,
+      prices:{adult:price('adult'),kid:price('kid'),chair:price('chair')},total:q.total,method,tix:$('#f-tix').value.trim(),by:me||'',byName:meName,at:Date.now(),status:'active'};
+    const taken=[];
+    await runTransaction(fs,async tx=>{taken.length=0;const refs=nums.map(n=>doc(fs,'seats',String(n)));
+      const ss=await Promise.all(refs.map(r=>tx.get(r)));
+      ss.forEach((sn,i)=>{const d=sn.exists()?sn.data():null;if(d&&(d.order||d.blocked))taken.push(nums[i])});
+      if(taken.length)return;
+      tx.set(doc(fs,'orders',id),o);refs.forEach(r=>tx.set(r,{order:id,at:Date.now()}))});
+    if(taken.length){taken.forEach(n=>sel.delete(n));renderMap();renderSum();throw new Error(`Chair${taken.length>1?'s':''} ${taken.sort((x,y)=>x-y).join(', ')} just went to another sale. Pick again.`)}
+    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:''].filter(Boolean).join('\n')+`\nTotal: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
+    $('#done').innerHTML=`<h3 style="font-size:20px">Sale recorded · ${esc(id)}</h3><p style="margin:6px 0;white-space:pre-line;font-size:14px">${esc(rcpt)}</p><button type="button" id="cp">Copy receipt text</button>`;
+    $('#cp').onclick=()=>navigator.clipboard.writeText(rcpt).then(()=>$('#cp').textContent='Copied',()=>$('#cp').textContent='Copy blocked — select the text instead');
+    sel.clear();['#f-name','#f-phone','#f-email','#f-tix'].forEach(s=>$(s).value='');$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
+  }catch(x){err.textContent=x.message||'Could not save the sale. Check your connection and try again.'}
+  go.disabled=!canWrite;go.textContent='Record sale'});
+
+/* ---- orders actions ---- */
+$('#q').addEventListener('input',renderOrders);$('#fl').addEventListener('change',renderOrders);
+$('#otable').addEventListener('click',async e=>{const b=e.target.closest('[data-cx]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to cancel';b.style.background='var(--mag)';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Cancel';b.style.cssText=''}},4000);return}
+  const id=b.dataset.cx,o=orders.get(id);b.disabled=true;
+  try{await runTransaction(fs,async tx=>{const refs=(o?.chairs||[]).map(n=>doc(fs,'seats',String(n)));const ss=await Promise.all(refs.map(r=>tx.get(r)));
+      tx.update(doc(fs,'orders',id),{status:'cancelled',cancelledAt:Date.now(),cancelledBy:me||'',cancelledByName:meName});
+      ss.forEach((sn,i)=>{if(sn.exists()&&sn.data().order===id)tx.delete(refs[i])})})}
+  catch(x){$('#oerr').textContent='Could not cancel: '+x.message}});
+$('#otable').addEventListener('click',async e=>{const s=e.target.closest('[data-paid]');if(!s)return;s.disabled=true;
+  try{await updateDoc(doc(fs,'orders',s.dataset.paid),{method:'Cash',paidAt:Date.now(),paidByName:meName})}catch(x){$('#oerr').textContent='Could not update: '+x.message}});
+$('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Email','Adult','Kid','Chairs','Total','Payment','Ticket numbers','Sold by','Status']];
+  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.email,o.adults,o.kids,(o.chairs||[]).join(' '),o.total,o.method,o.tix,sellerName(o),o.status]);
+  const tsv=rows.map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  navigator.clipboard.writeText(tsv).then(()=>$('#csv').textContent='Copied — paste into a sheet',()=>$('#oerr').textContent='Copy was blocked by the browser.')});
+
+/* ---- settings ---- */
+function fillCfg(){$('#p-chair').value=cfg.prices?.chair??'';$('#p-ad').value=cfg.prices?.adult??'';$('#p-kd').value=cfg.prices?.kid??'';$('#c-ad').value=cap('adultCap');$('#c-kd').value=cap('kidCap')}
+$('#savecfg').addEventListener('click',async()=>{const n=s=>Math.max(0,+$(s).value||0);
+  try{await setDoc(doc(fs,'config','main'),{prices:{chair:n('#p-chair'),adult:n('#p-ad'),kid:n('#p-kd')},adultCap:n('#c-ad'),kidCap:n('#c-kd')});$('#serr').style.color='var(--ok)';$('#serr').textContent='Saved.'}
+  catch(x){$('#serr').style.color='';$('#serr').textContent='Only organizers can change settings.'}});
+$('#savevols').addEventListener('click',async()=>{const emails=[...new Set($('#vols').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@')))];
+  try{await setDoc(doc(fs,'config','access'),{emails});$('#vols').value=emails.join('\n');$('#verr').style.color='var(--ok)';$('#verr').textContent=`Saved — ${emails.length} volunteer${emails.length===1?'':'s'}.`}
+  catch(x){$('#verr').style.color='';$('#verr').textContent='Only organizers can change the volunteer list.'}});
+$('#blk').addEventListener('click',()=>{blockMode=!blockMode;$('#blk').setAttribute('aria-pressed',blockMode);$('#blk').textContent='Hold mode: '+(blockMode?'on — tap chairs on the Sell map':'off');
+  $('#seatinfo').textContent=blockMode?'Hold mode is on: tapping a chair holds or releases it.':''});
+
+let formSeen=false;const fio=new IntersectionObserver(es=>{formSeen=es[0].isIntersecting;document.body.classList.toggle('formseen',formSeen)},{threshold:.25});fio.observe($('#sale'));
+/* ---- connect ---- */
+buildGrids();renderAll();
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);
+const ADMINS=(ADMIN_EMAILS||[]).map(x=>x.toLowerCase());
+$('#signin').addEventListener('click',async()=>{$('#gerr').textContent='';const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await signInWithPopup(auth,pr)}catch(e){if(/popup/.test(e.code||''))signInWithRedirect(auth,pr);else $('#gerr').textContent='Sign-in failed: '+(e.code||e.message)}});
+function stop(){unsubs.forEach(u=>u());unsubs=[];orders=new Map();seats=new Map();cfg={};ready=false}
+function gate(msg,showBtn){document.body.classList.add('out');$('#gate').hidden=false;$('#gatemsg').textContent=msg;$('#signin').hidden=!showBtn;$('#gout').hidden=showBtn;$('#note').textContent=''}
+$('#gout').addEventListener('click',()=>signOut(auth));
+onAuthStateChanged(auth,u=>{stop();renderAll();
+  if(!u){me=null;meName='';canWrite=false;$('#who').innerHTML='';gate('Sign in with the Google account the organizer added to the volunteer list.',true);return}
+  me=u.uid;meName=u.displayName||u.email;const email=(u.email||'').toLowerCase();isAdmin=ADMINS.includes(email);
+  $('#who').innerHTML=`<span>${esc(email)}</span><button type="button" id="out">Sign out</button>`;$('#out').onclick=()=>signOut(auth);
+  document.body.classList.remove('out');$('#gate').hidden=true;$('#note').textContent='Loading sales…';
+  canWrite=true;$('#go').disabled=false;$('#savecfg').disabled=!isAdmin;$('#blk').disabled=!isAdmin;$('#savevols').disabled=!isAdmin;$('#vols').disabled=!isAdmin;
+  const timer=setTimeout(()=>{if(!ready)$('#note').textContent='Can’t reach the sales database yet — check your connection. Numbers may be out of date.'},10000);
+  const ok=snap=>{if(!snap.metadata.fromCache){ready=true;clearTimeout(timer);$('#note').textContent=''}};
+  const fail=e=>{clearTimeout(timer);stop();renderAll();canWrite=false;
+    if(e.code==='permission-denied')gate(`You're signed in as ${email}, but this email isn't on the volunteer list yet. Ask the organizer to add it under Settings, then reload.`,false);
+    else $('#note').textContent='Lost connection to the sales database ('+e.code+'). Reload the page to reconnect.'};
+  unsubs.push(onSnapshot(collection(fs,'orders'),s=>{orders=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ok(s);renderAll()},fail));
+  unsubs.push(onSnapshot(collection(fs,'seats'),s=>{seats=new Map(s.docs.map(d=>[d.id,d.data()]));for(const n of [...sel]){const v=seats.get(String(n));if(v?.order||v?.blocked)sel.delete(n)}renderAll()},fail));
+  unsubs.push(onSnapshot(doc(fs,'config','main'),s=>{cfg=s.exists()?s.data():{};fillCfg();renderAll()},fail));
+  if(isAdmin)unsubs.push(onSnapshot(doc(fs,'config','access'),s=>{if(document.activeElement!==$('#vols'))$('#vols').value=(s.exists()?s.data().emails||[]:[]).join('\n')},()=>{}));
+});
+}
+</script>
+</body>
+</html>
