@@ -195,7 +195,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
 {
@@ -371,7 +371,11 @@ buildGrids();renderAll();
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);
 const ADMINS=(ADMIN_EMAILS||[]).map(x=>x.toLowerCase());
 $('#signin').addEventListener('click',async()=>{$('#gerr').textContent='';const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-  try{await signInWithPopup(auth,pr)}catch(e){if(/popup/.test(e.code||''))signInWithRedirect(auth,pr);else $('#gerr').textContent='Sign-in failed: '+(e.code||e.message)}});
+  try{await signInWithPopup(auth,pr)}catch(e){const c=e.code||'';
+    $('#gerr').textContent=c==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site, then tap Sign in again.'
+      :(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')?'The sign-in window was closed before finishing. Tap Sign in to try again.'
+      :c==='auth/unauthorized-domain'?'This site address isn\u2019t allowed yet. In Firebase: Security \u2192 Authentication \u2192 Settings \u2192 Authorized domains, add '+location.hostname+'.'
+      :'Sign-in failed ('+(c||e.message)+'). If you opened this link inside WhatsApp, Instagram or another app, open it in Safari or Chrome instead.'}});
 function stop(){unsubs.forEach(u=>u());unsubs=[];orders=new Map();seats=new Map();cfg={};ready=false}
 function gate(msg,showBtn){document.body.classList.add('out');$('#gate').hidden=false;$('#gatemsg').textContent=msg;$('#signin').hidden=!showBtn;$('#gout').hidden=showBtn;$('#note').textContent=''}
 $('#gout').addEventListener('click',()=>signOut(auth));
