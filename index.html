@@ -38,7 +38,16 @@ nav a[aria-current]{background:var(--bg);color:var(--plumbg)}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%}
 .note{padding:10px 14px;border-radius:12px;background:light-dark(#fde7c2,#4a3214);margin-bottom:14px;font-size:15px}
 .note:empty{display:none}
-.sell{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+.sellform{max-width:780px;margin:0 auto}
+.req{color:var(--mag)}
+.adj{margin-top:14px}#adjb{background:transparent;border-style:dashed;width:100%}#adjb[aria-expanded=true]{display:none}
+#adjp{border:1.5px dashed var(--mag);border-radius:12px;padding:4px 12px 12px;background:light-dark(#fff0f6,#3a1a33)}
+.tag.sub{background:var(--mag);color:#fff}.strike{text-decoration:line-through;color:var(--mute)}
+.trow{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin-bottom:8px;padding-right:8px}
+.trow .tg{align-self:stretch;width:12px;flex:none}.tn{flex:1;padding:8px 0}.tn b{display:block;font:700 19px/1.1 "Fredoka",sans-serif}.tn small{font-size:13px;color:var(--mute)}.tn small.miss{color:var(--mag);font-weight:700}
+.trow .qty{flex:none}.trow .qty input{width:58px}
+#chairpick{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.pickhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.pickhead h3{font-size:22px}#pickc{font-weight:800;font-size:14px;white-space:nowrap}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .mapbox{overflow-x:auto}.mapbox svg{display:block;width:100%;min-width:620px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 2px 0}
@@ -106,8 +115,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
  .stats{gap:8px;margin-bottom:12px}.st{padding:9px 11px}.st b{font-size:22px}.st span{font-size:12px}
  .panel{padding:12px;border-radius:14px}.sell{gap:12px}
  .mob{display:block}.mapbox{display:none}.mapbox.show{display:block}.mapbox svg{min-width:0}
- .maphead p{display:none}
- .cart{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--plumbg);color:#fff;box-shadow:0 -4px 16px #0003}
+  .cart{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--plumbg);color:#fff;box-shadow:0 -4px 16px #0003}
  .cart[hidden],.formseen .cart{display:none!important}.cart div{flex:1;font-size:14px;line-height:1.3}.cart b{font:800 20px "Fredoka",sans-serif;display:block}
  .cart button{background:var(--mag);border-color:var(--mag);color:#fff;flex:none}
  td button,td select{min-height:44px}
@@ -134,38 +142,47 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
   </section>
 
   <section id="v-sell">
-    <div class="sell">
-      <div class="panel">
-        <div class="maphead"><h2 style="font-size:24px">Pick chairs</h2>
-        <p class="muted" style="margin:2px 0 8px">Tap a free chair to add it. Tap a sold chair to see who bought it. Adult and kid tickets are general admission on the floor.</p></div>
+    <form class="panel sellform" id="sale" autocomplete="off">
+      <h2 style="font-size:26px">New sale</h2>
+      <div class="two">
+        <div><label for="f-name">Buyer name <span class="req">*</span></label><input id="f-name" required autocomplete="off"></div>
+        <div><label for="f-phone">Phone (optional)</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="off"></div>
+      </div>
+      <label>Tickets</label>
+      <div class="trow"><i class="tg" style="background:var(--plumbg)"></i><div class="tn"><b>Chair</b><small id="pr-chair"></small></div><div class="qty"><button type="button" data-step="f-ch:-1" aria-label="One fewer chair">−</button><input id="f-ch" type="number" min="0" value="0" inputmode="numeric" aria-label="Chair tickets"><button type="button" data-step="f-ch:1" aria-label="One more chair">+</button></div></div>
+      <div class="trow"><i class="tg" style="background:var(--gold)"></i><div class="tn"><b>Adult</b><small id="pr-adult"></small></div><div class="qty"><button type="button" data-step="f-ad:-1" aria-label="One fewer adult">−</button><input id="f-ad" type="number" min="0" value="0" inputmode="numeric" aria-label="Adult tickets"><button type="button" data-step="f-ad:1" aria-label="One more adult">+</button></div></div>
+      <div class="trow"><i class="tg" style="background:var(--sky)"></i><div class="tn"><b>Kid</b><small id="pr-kid"></small></div><div class="qty"><button type="button" data-step="f-kd:-1" aria-label="One fewer kid">−</button><input id="f-kd" type="number" min="0" value="0" inputmode="numeric" aria-label="Kid tickets"><button type="button" data-step="f-kd:1" aria-label="One more kid">+</button></div></div>
+
+      <div id="chairpick" hidden>
+        <div class="pickhead"><h3 id="pickt">Pick chairs</h3><span id="pickc"></span></div>
+        <div class="chips" id="chips"></div>
+        <input id="f-seats" placeholder="Or type chair numbers, e.g. 12-15, 40" style="margin:8px 0 10px">
         <div class="mob"><div class="sect" id="sect"><button type="button" data-s="right" aria-pressed="true">Right<br>1–71</button><button type="button" data-s="left" aria-pressed="false">Left<br>72–150</button><button type="button" data-s="back" aria-pressed="false">Back<br>151–200</button><button type="button" data-s="all" aria-pressed="false">Whole<br>hall</button></div><div id="grids"></div></div>
         <div class="mapbox"><svg id="map" viewBox="10 392 940 748" role="img" aria-label="Hall seating plan with 200 numbered chairs"></svg></div>
         <div class="legend"><span><i></i>Available</span><span><i style="background:var(--yel);border-color:#b88600"></i>In this sale</span><span><i style="background:var(--plumbg)"></i>Sold</span><span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);border-color:var(--mute)"></i>Held back</span></div>
-        <div id="seatinfo" class="muted" style="margin-top:8px"></div>
+        <div id="seatinfo" class="muted" style="margin-top:8px" role="status"></div>
       </div>
-      <form class="panel" id="sale" autocomplete="off">
-        <h2 style="font-size:24px">New sale</h2>
-        <label for="f-name">Buyer name</label><input id="f-name" required>
-        <div class="two">
-          <div><label for="f-phone">Phone (optional)</label><input id="f-phone" type="tel" inputmode="tel"></div>
-          <div><label for="f-email">Email (optional)</label><input id="f-email" type="email"></div>
+
+      <div id="checkout">
+      <div class="adj">
+        <button type="button" id="adjb" aria-expanded="false">Subsidy: adjust price</button>
+        <div id="adjp" hidden>
+          <div class="two">
+            <div><label for="f-adj">New total for this sale ($)</label><input id="f-adj" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            <div><label for="f-why">Reason <span class="req">*</span></label><input id="f-why" placeholder="e.g. subsidy approved by …"></div>
+          </div>
+          <button type="button" id="adjx" style="margin-top:8px">Remove adjustment</button>
         </div>
-        <div class="two">
-          <div><label for="f-ad">Adult (floor)</label><div class="qty"><button type="button" data-step="f-ad:-1" aria-label="One fewer adult">−</button><input id="f-ad" type="number" min="0" value="0" inputmode="numeric"><button type="button" data-step="f-ad:1" aria-label="One more adult">+</button></div></div>
-          <div><label for="f-kd">Kid (floor)</label><div class="qty"><button type="button" data-step="f-kd:-1" aria-label="One fewer kid">−</button><input id="f-kd" type="number" min="0" value="0" inputmode="numeric"><button type="button" data-step="f-kd:1" aria-label="One more kid">+</button></div></div>
-        </div>
-        <label for="f-seats">Chairs</label>
-        <div class="chips" id="chips"></div>
-        <input id="f-seats" placeholder="Or type numbers, e.g. 12-15, 40" style="margin-top:6px">
-        <label>Payment</label>
-        <div class="seg" id="pay"><button type="button" aria-pressed="true" data-m="Cash">Cash</button><button type="button" aria-pressed="false" data-m="Unpaid">Hold, unpaid</button></div>
-        <label for="f-tix">Printed ticket numbers handed out <span style="color:var(--mag)">*</span></label><input id="f-tix" required placeholder="e.g. 0141–0144">
-        <div class="sum" id="sum"></div>
-        <button class="go" id="go" type="submit">Record sale</button>
-        <div class="err" id="err" role="alert"></div>
-        <div class="done" id="done"></div>
-      </form>
-    </div>
+      </div>
+      <label>Payment</label>
+      <div class="seg" id="pay"><button type="button" aria-pressed="true" data-m="Cash">Cash</button><button type="button" aria-pressed="false" data-m="Unpaid">Hold, unpaid</button></div>
+      <label for="f-tix">Printed ticket numbers handed out <span class="req">*</span></label><input id="f-tix" required placeholder="e.g. 0141–0144">
+      <div class="sum" id="sum"></div>
+      <button class="go" id="go" type="submit">Record sale</button>
+      <div class="err" id="err" role="alert"></div>
+      <div class="done" id="done"></div>
+      </div>
+    </form>
   </section>
 
   <section id="v-orders" hidden>
@@ -187,7 +204,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
       <div class="err" id="verr" role="status"></div>
       </div>
       <h2 style="font-size:24px">Prices and capacity</h2>
-      <p class="muted">Only organizers can change these. Totals on new sales use the prices saved here; past orders keep the price they were sold at.</p>
+      <p class="muted">Standard prices are Adult $20 and Kid $15. Only organizers can change them here. For a single subsidized sale, use “Subsidy: adjust price” on the sale form instead. Past orders always keep the price they were sold at.</p>
       <div class="two"><div><label for="p-chair">Chair price ($)</label><input id="p-chair" type="number" min="0" step="0.01"></div><div><label for="p-ad">Adult floor price ($)</label><input id="p-ad" type="number" min="0" step="0.01"></div></div>
       <div class="two"><div><label for="p-kd">Kid floor price ($)</label><input id="p-kd" type="number" min="0" step="0.01"></div><div></div></div>
       <div class="two"><div><label for="c-ad">Adult floor capacity</label><input id="c-ad" type="number" min="0"></div><div><label for="c-kd">Kid floor capacity</label><input id="c-kd" type="number" min="0"></div></div>
@@ -249,7 +266,9 @@ ${SEATS.map(s=>`<g class="s" data-n="${s.n}" id="s${s.n}" tabindex="0" role="but
 let fs=null,me=null,meName='',canWrite=false,isAdmin=false,ready=false,unsubs=[];
 let orders=new Map(),seats=new Map(),cfg={},sel=new Set(),method='Cash',blockMode=false,names={};
 const active=()=>[...orders.values()].filter(o=>o.status!=='cancelled');
-const price=k=>+(cfg.prices?.[k]||0);
+const STD={adult:20,kid:15};   // standard prices; Settings can override
+const hasPrice=k=>{const v=cfg.prices?.[k];return (v!=null&&v!=='')||STD[k]!=null};
+const price=k=>{const v=cfg.prices?.[k];return +((v!=null&&v!=='')?v:(STD[k]??0))};
 const cap=k=>+(cfg[k]??DEF[k]);
 
 function totals(){let a=0,k=0,rev=0,unpaid=0;for(const o of active()){a+=+o.adults||0;k+=+o.kids||0;if(o.method==='Unpaid')unpaid+=+o.total||0;else rev+=+o.total||0}
@@ -265,17 +284,26 @@ function renderMap(){for(const s of SEATS){const g=document.getElementById('s'+s
   g.setAttribute('aria-label',`Chair ${s.n}, ${v?.order?'sold':v?.blocked?'held':sel.has(s.n)?'selected':'available'}`);
   const b=document.getElementById('b'+s.n);if(b){b.className='sb'+(v?.order?' sold':!v?.order&&v?.blocked?' blk':'')+(sel.has(s.n)?' sel':'');b.setAttribute('aria-label',g.getAttribute('aria-label'))}}}
 
-function quote(){const a=+$('#f-ad').value||0,k=+$('#f-kd').value||0,c=sel.size;
-  return{a,k,c,total:a*price('adult')+k*price('kid')+c*price('chair')}}
+function quote(){const a=+$('#f-ad').value||0,k=+$('#f-kd').value||0,c=+$('#f-ch').value||0;
+  const list=a*price('adult')+k*price('kid')+c*price('chair');
+  const on=!$('#adjp').hidden&&$('#f-adj').value!=='';const adj=on?Math.max(0,+$('#f-adj').value||0):null;
+  return{a,k,c,list,adj,total:adj!=null?adj:list}}
 function renderSum(){const q=quote();
-  $('#chips').innerHTML=sel.size?[...sel].sort((x,y)=>x-y).map(n=>`<button type="button" class="chip" data-un="${n}" aria-label="Remove chair ${n}">${n} ×</button>`).join(''):'No chairs picked';
+  // trim picked chairs if the chair count went down (drop the most recent picks)
+  if(sel.size>q.c){const arr=[...sel];while(arr.length>q.c)sel.delete(arr.pop());renderMap()}
+  $('#chairpick').hidden=!q.c;
+  $('#pickt').textContent=`Pick ${q.c} chair${q.c===1?'':'s'}`;
+  $('#pickc').textContent=`${sel.size} of ${q.c} picked`;$('#pickc').style.color=sel.size===q.c?'var(--ok)':'var(--mag)';
+  for(const k of ['chair','adult','kid']){const el=$('#pr-'+k),set=hasPrice(k);el.textContent=set?money(price(k))+' each':'Price not set — add it in Settings';el.classList.toggle('miss',!set)}
+  $('#chips').innerHTML=sel.size?[...sel].sort((x,y)=>x-y).map(n=>`<button type="button" class="chip" data-un="${n}" aria-label="Remove chair ${n}">${n} ×</button>`).join(''):'Tap chairs below to pick them.';
   const line=(l,n,p)=>n?`<div><span>${n} × ${l}</span><span>${money(n*p)}</span></div>`:'';
   $('#sum').innerHTML=line('chair',q.c,price('chair'))+line('adult floor',q.a,price('adult'))+line('kid floor',q.k,price('kid'))+
+   (q.adj!=null?`<div><span>Regular price</span><span class="strike">${money(q.list)}</span></div><div><span>Subsidy</span><span>−${money(Math.max(0,q.list-q.adj))}</span></div>`:'')+
    `<div class="tot"><span>Total</span><span>${money(q.total)}</span></div>`;
   const bits=[q.c&&`${q.c} chair${q.c>1?'s':''}`,q.a&&`${q.a} adult`,q.k&&`${q.k} kid`].filter(Boolean);
   $('#cart').hidden=!bits.length||!$('#v-orders').hidden||!$('#v-settings').hidden;
   $('#cartt').innerHTML=`<b>${money(q.total)}</b>${esc(bits.join(' · '))}`;
-  $('#sum').innerHTML+=''+(cfg.prices?'':`<div class="muted">Prices aren't set yet — add them under Settings.</div>`)}
+  $('#sum').innerHTML+=''+(quote().c&&!hasPrice('chair')?`<div class="muted" style="color:var(--mag)">The chair price isn't set yet — an organizer can add it under Settings.</div>`:'')}
 
 function sellerName(o){return o.byName||'Volunteer'}
 
@@ -286,7 +314,7 @@ function renderOrders(){const q=$('#q').value.trim().toLowerCase(),f=$('#fl').va
   if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(String).includes(q));
   $('#otable tbody').innerHTML=list.map(o=>{const cx=o.status==='cancelled';
     const act=!canWrite||cx?(cx?'<span class="tag">Cancelled</span>':''):(o.method==='Unpaid'?`<button type="button" data-paid="${esc(o.id)}">Mark paid (cash)</button> `:'')+`<button type="button" data-cx="${esc(o.id)}">Cancel</button>`;
-    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tix ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
+    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tix ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
   $('#oempty').textContent=list.length?'':orders.size?'No orders match.':'No sales yet. Recorded sales show up here for every volunteer.'}
 
 function renderAll(){renderStats();renderMap();renderSum();renderOrders()}
@@ -303,18 +331,23 @@ function seatClick(n,fromMap){if(fromMap&&phone.matches&&sect==='all'){setSect(s
   if(blockMode){if(!canWrite||v?.order)return;const ref=doc(fs,'seats',String(n));(v?.blocked?deleteDoc(ref):setDoc(ref,{blocked:true,at:Date.now()})).catch(e=>$('#seatinfo').textContent='Could not change that chair: '+e.message);return}
   if(v?.order){const o=orders.get(v.order);$('#seatinfo').textContent=o?`Chair ${n} — sold to ${o.name}${o.phone?' ('+o.phone+')':''}, order ${o.id}.`:`Chair ${n} is sold.`;return}
   if(v?.blocked){$('#seatinfo').textContent=`Chair ${n} is held back. Release it in Settings → Hold mode first.`;return}
-  sel.has(n)?sel.delete(n):sel.add(n);renderMap();renderSum()}
+  if(sel.has(n))sel.delete(n);else{const want=+$('#f-ch').value||0;if(sel.size>=want){$('#seatinfo').textContent=`All ${want} chair${want===1?' is':'s are'} picked. Remove one, or press + on Chair to add another.`;return}sel.add(n)}
+  renderMap();renderSum()}
 map.addEventListener('click',e=>{const g=e.target.closest('.s');if(g)seatClick(+g.dataset.n,1)});
 $('#grids').addEventListener('click',e=>{const b=e.target.closest('.sb');if(b)seatClick(+b.dataset.n)});
 $('#sect').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSect(b.dataset.s)});
-$('#cartgo').addEventListener('click',()=>{$('#sale').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#f-name').value?$('#go').focus():$('#f-name').focus({preventScroll:true}),400)});
+$('#cartgo').addEventListener('click',()=>{$('#checkout').scrollIntoView({behavior:'smooth'});setTimeout(()=>($('#f-tix').value?$('#go'):$('#f-tix')).focus({preventScroll:true}),400)});
 map.addEventListener('keydown',e=>{const g=e.target.closest('.s');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();seatClick(+g.dataset.n)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){sel.delete(+b.dataset.un);renderMap();renderSum()}});
 $('#f-seats').addEventListener('change',e=>{const bad=[];for(const part of e.target.value.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m){bad.push(part);continue}
-  const a=+m[1],b=+(m[2]||m[1]);for(let n=Math.min(a,b);n<=Math.max(a,b);n++){const v=seats.get(String(n));if(n<1||n>CHAIRS||v?.order||v?.blocked)bad.push(n);else sel.add(n)}}
+  const a=+m[1],b=+(m[2]||m[1]);for(let n=Math.min(a,b);n<=Math.max(a,b);n++){const v=seats.get(String(n));if(n<1||n>CHAIRS||v?.order||v?.blocked)bad.push(n);else if(!sel.has(n)){if(sel.size>=(+$('#f-ch').value||0)){bad.push(n+' (over the chair count)');continue}sel.add(n)}}}
   e.target.value='';$('#err').textContent=bad.length?'Not available: '+bad.slice(0,12).join(', '):'';renderMap();renderSum()});
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const[id,d]=b.dataset.step.split(':');const i=$('#'+id);i.value=Math.max(0,(+i.value||0)+ +d);renderSum()}));
-['#f-ad','#f-kd'].forEach(s=>$(s).addEventListener('input',renderSum));
+['#f-ch','#f-ad','#f-kd','#f-adj'].forEach(s=>$(s).addEventListener('input',renderSum));
+function closeAdj(){$('#adjp').hidden=true;$('#adjb').setAttribute('aria-expanded','false');$('#f-adj').value='';$('#f-why').value='';renderSum()}
+$('#adjb').addEventListener('click',()=>{$('#adjp').hidden=false;$('#adjb').setAttribute('aria-expanded','true');$('#f-adj').value=quote().list||'';renderSum();$('#f-adj').focus()});
+$('#adjx').addEventListener('click',closeAdj);
+document.querySelectorAll('[data-step^="f-ch"]').forEach(b=>b.addEventListener('click',()=>$('#seatinfo').textContent=''));
 $('#pay').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;method=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
 /* ---- record a sale ---- */
@@ -324,14 +357,17 @@ $('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
   const name=$('#f-name').value.trim(),q=quote(),t=totals();
   if(!name){err.textContent='Add the buyer’s name.';$('#f-name').focus();return}
   if(!q.a&&!q.k&&!q.c){err.textContent='Add at least one ticket or chair.';return}
+  if(sel.size!==q.c){err.textContent=`Pick ${q.c} chair${q.c===1?'':'s'} on the map — ${sel.size} picked so far.`;$('#chairpick').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(q.adj!=null){if(q.adj>q.list){err.textContent='The adjusted total can’t be more than the regular price ('+money(q.list)+').';$('#f-adj').focus();return}
+    if(!$('#f-why').value.trim()){err.textContent='Add a reason for the subsidy.';$('#f-why').focus();return}}
   if(!$('#f-tix').value.trim()){err.textContent='Add the printed ticket numbers you handed over.';$('#f-tix').focus();return}
   if(t.a+q.a>cap('adultCap')){err.textContent=`Only ${cap('adultCap')-t.a} adult floor tickets left.`;return}
   if(t.k+q.k>cap('kidCap')){err.textContent=`Only ${cap('kidCap')-t.k} kid floor tickets left.`;return}
   const go=$('#go');go.disabled=true;go.textContent='Saving…';
   const nums=[...sel].sort((x,y)=>x-y),id=code();
   try{
-    const o={name,phone:$('#f-phone').value.trim(),email:$('#f-email').value.trim(),adults:q.a,kids:q.k,chairs:nums,
-      prices:{adult:price('adult'),kid:price('kid'),chair:price('chair')},total:q.total,method,tix:$('#f-tix').value.trim(),by:me||'',byName:meName,at:Date.now(),status:'active'};
+    const o={name,phone:$('#f-phone').value.trim(),adults:q.a,kids:q.k,chairs:nums,
+      prices:{adult:price('adult'),kid:price('kid'),chair:price('chair')},listTotal:q.list,total:q.total,subsidy:q.adj!=null?{amount:Math.round((q.list-q.adj)*100)/100,reason:$('#f-why').value.trim()}:null,method,tix:$('#f-tix').value.trim(),by:me||'',byName:meName,at:Date.now(),status:'active'};
     const taken=[];
     await runTransaction(fs,async tx=>{taken.length=0;const refs=nums.map(n=>doc(fs,'seats',String(n)));
       const ss=await Promise.all(refs.map(r=>tx.get(r)));
@@ -339,10 +375,10 @@ $('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
       if(taken.length)return;
       tx.set(doc(fs,'orders',id),o);refs.forEach(r=>tx.set(r,{order:id,at:Date.now()}))});
     if(taken.length){taken.forEach(n=>sel.delete(n));renderMap();renderSum();throw new Error(`Chair${taken.length>1?'s':''} ${taken.sort((x,y)=>x-y).join(', ')} just went to another sale. Pick again.`)}
-    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:''].filter(Boolean).join('\n')+`\nTotal: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
+    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:''].filter(Boolean).join('\n')+`\n${q.adj!=null?'Regular price: '+money(q.list)+' (subsidized)\n':''}Total: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
     $('#done').innerHTML=`<h3 style="font-size:20px">Sale recorded · ${esc(id)}</h3><p style="margin:6px 0;white-space:pre-line;font-size:14px">${esc(rcpt)}</p><button type="button" id="cp">Copy receipt text</button>`;
     $('#cp').onclick=()=>navigator.clipboard.writeText(rcpt).then(()=>$('#cp').textContent='Copied',()=>$('#cp').textContent='Copy blocked — select the text instead');
-    sel.clear();['#f-name','#f-phone','#f-email','#f-tix'].forEach(s=>$(s).value='');$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
+    $('#seatinfo').textContent='';closeAdj();sel.clear();['#f-name','#f-phone','#f-tix'].forEach(s=>$(s).value='');$('#f-ch').value=0;$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
   }catch(x){err.textContent=x.message||'Could not save the sale. Check your connection and try again.'}
   go.disabled=!canWrite;go.textContent='Record sale'});
 
@@ -357,13 +393,13 @@ $('#otable').addEventListener('click',async e=>{const b=e.target.closest('[data-
   catch(x){$('#oerr').textContent='Could not cancel: '+x.message}});
 $('#otable').addEventListener('click',async e=>{const s=e.target.closest('[data-paid]');if(!s)return;s.disabled=true;
   try{await updateDoc(doc(fs,'orders',s.dataset.paid),{method:'Cash',paidAt:Date.now(),paidByName:meName})}catch(x){$('#oerr').textContent='Could not update: '+x.message}});
-$('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Email','Adult','Kid','Chairs','Total','Payment','Ticket numbers','Sold by','Status']];
-  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.email,o.adults,o.kids,(o.chairs||[]).join(' '),o.total,o.method,o.tix,sellerName(o),o.status]);
+$('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Adult','Kid','Chairs','Regular price','Total','Subsidy reason','Payment','Ticket numbers','Sold by','Status']];
+  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.adults,o.kids,(o.chairs||[]).join(' '),o.listTotal??o.total,o.total,o.subsidy?.reason||'',o.method,o.tix,sellerName(o),o.status]);
   const tsv=rows.map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
   navigator.clipboard.writeText(tsv).then(()=>$('#csv').textContent='Copied — paste into a sheet',()=>$('#oerr').textContent='Copy was blocked by the browser.')});
 
 /* ---- settings ---- */
-function fillCfg(){$('#p-chair').value=cfg.prices?.chair??'';$('#p-ad').value=cfg.prices?.adult??'';$('#p-kd').value=cfg.prices?.kid??'';$('#c-ad').value=cap('adultCap');$('#c-kd').value=cap('kidCap')}
+function fillCfg(){$('#p-chair').value=cfg.prices?.chair??'';$('#p-ad').value=price('adult');$('#p-kd').value=price('kid');$('#c-ad').value=cap('adultCap');$('#c-kd').value=cap('kidCap')}
 $('#savecfg').addEventListener('click',async()=>{const n=s=>Math.max(0,+$(s).value||0);
   try{await setDoc(doc(fs,'config','main'),{prices:{chair:n('#p-chair'),adult:n('#p-ad'),kid:n('#p-kd')},adultCap:n('#c-ad'),kidCap:n('#c-kd')});$('#serr').style.color='var(--ok)';$('#serr').textContent='Saved.'}
   catch(x){$('#serr').style.color='';$('#serr').textContent='Only organizers can change settings.'}});
@@ -392,7 +428,7 @@ $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button'
 $('#blk').addEventListener('click',()=>{blockMode=!blockMode;$('#blk').setAttribute('aria-pressed',blockMode);$('#blk').textContent='Hold mode: '+(blockMode?'on — tap chairs on the Sell map':'off');
   $('#seatinfo').textContent=blockMode?'Hold mode is on: tapping a chair holds or releases it.':''});
 
-let formSeen=false;const fio=new IntersectionObserver(es=>{formSeen=es[0].isIntersecting;document.body.classList.toggle('formseen',formSeen)},{threshold:.25});fio.observe($('#sale'));
+let formSeen=false;const fio=new IntersectionObserver(es=>{formSeen=es[0].isIntersecting;document.body.classList.toggle('formseen',formSeen)},{threshold:.25});fio.observe($('#checkout'));
 /* ---- connect ---- */
 buildGrids();renderAll();
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);
