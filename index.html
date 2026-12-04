@@ -40,6 +40,12 @@ nav a[aria-current]{background:var(--bg);color:var(--plumbg)}
 .note:empty{display:none}
 .sellform{max-width:780px;margin:0 auto}
 .req{color:var(--mag)}
+.tixbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:-2px 0 10px 12px;padding-left:12px;border-left:3px solid var(--line)}.tixbox:empty{display:none}
+.tixbox label{margin:0;font-size:12px;color:var(--mute)}.tixbox input{min-height:42px;padding:8px 10px;margin-top:2px}.tixbox input.bad{border-color:var(--mag);background:light-dark(#fff0f6,#3a1a33)}
+.tixbox .tmsg{grid-column:1/-1;color:var(--mag);font-size:13px;font-weight:700;min-height:0}
+.veg{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.sw{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;cursor:pointer;min-height:44px}.sw input{width:24px;height:24px;min-height:0;accent-color:#2f8a4a;margin:0}
+.veg .qty input{width:56px}.tag.veg{background:#2f8a4a;color:#fff}
 .adj{margin-top:14px}#adjb{background:transparent;border-style:dashed;width:100%}#adjb[aria-expanded=true]{display:none}
 #adjp{border:1.5px dashed var(--mag);border-radius:12px;padding:4px 12px 12px;background:light-dark(#fff0f6,#3a1a33)}
 .tag.sub{background:var(--mag);color:#fff}.strike{text-decoration:line-through;color:var(--mute)}
@@ -152,14 +158,17 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
       </div>
       <label>Tickets</label>
       <div class="trow"><i class="tg" style="background:var(--plumbg)"></i><div class="tn"><b>Chair</b><small id="pr-chair"></small></div><div class="qty"><button type="button" data-step="f-ch:-1" aria-label="One fewer chair">−</button><input id="f-ch" type="number" min="0" value="0" inputmode="numeric" aria-label="Chair tickets"><button type="button" data-step="f-ch:1" aria-label="One more chair">+</button></div></div>
+      <div class="tixbox" id="tx-chair" data-n="0"></div>
       <div class="trow"><i class="tg" style="background:var(--gold)"></i><div class="tn"><b>Adult</b><small id="pr-adult"></small></div><div class="qty"><button type="button" data-step="f-ad:-1" aria-label="One fewer adult">−</button><input id="f-ad" type="number" min="0" value="0" inputmode="numeric" aria-label="Adult tickets"><button type="button" data-step="f-ad:1" aria-label="One more adult">+</button></div></div>
+      <div class="tixbox" id="tx-adult" data-n="0"></div>
       <div class="trow"><i class="tg" style="background:var(--sky)"></i><div class="tn"><b>Kid</b><small id="pr-kid"></small></div><div class="qty"><button type="button" data-step="f-kd:-1" aria-label="One fewer kid">−</button><input id="f-kd" type="number" min="0" value="0" inputmode="numeric" aria-label="Kid tickets"><button type="button" data-step="f-kd:1" aria-label="One more kid">+</button></div></div>
+      <div class="tixbox" id="tx-kid" data-n="0"></div>
 
       <div id="chairpick" hidden>
         <div class="pickhead"><h3 id="pickt">Pick chairs</h3><span id="pickc"></span></div>
         <div class="chips" id="chips"></div>
         <input id="f-seats" placeholder="Or type chair numbers, e.g. 12-15, 40" style="margin:8px 0 10px">
-        <div class="mob"><div class="sect" id="sect"><button type="button" data-s="right" aria-pressed="true">Right<br>1–71</button><button type="button" data-s="left" aria-pressed="false">Left<br>72–150</button><button type="button" data-s="back" aria-pressed="false">Back<br>151–200</button><button type="button" data-s="all" aria-pressed="false">Whole<br>hall</button></div><div id="grids"></div></div>
+        <div class="mob"><div class="sect" id="sect"><button type="button" data-s="right" aria-pressed="false">Right<br>1–71</button><button type="button" data-s="left" aria-pressed="false">Left<br>72–150</button><button type="button" data-s="back" aria-pressed="false">Back<br>151–200</button><button type="button" data-s="all" aria-pressed="true">Whole<br>hall</button></div><div id="grids"></div></div>
         <div class="zoom" id="zoom"><button type="button" data-z="-" aria-label="Zoom out">−</button><span id="zl">100%</span><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="0">Fit</button><small class="muted">Pinch or Ctrl + scroll also zooms</small></div>
         <div class="mapbox" id="mapbox"><svg id="map" viewBox="10 392 940 748" role="img" aria-label="Hall seating plan with 200 numbered chairs"></svg></div>
         <div class="legend"><span><i></i>Available</span><span><i style="background:var(--yel);border-color:#b88600"></i>In this sale</span><span><i style="background:var(--plumbg)"></i>Sold</span><span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);border-color:var(--mute)"></i>Held back</span></div>
@@ -177,9 +186,12 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
           <button type="button" id="adjx" style="margin-top:8px">Remove adjustment</button>
         </div>
       </div>
+      <div class="veg">
+        <label class="sw"><input type="checkbox" id="f-veg"><span>Vegetarian meal requested</span></label>
+        <div class="qty" id="vegq" hidden><button type="button" data-step="f-vegn:-1" aria-label="One fewer veg meal">−</button><input id="f-vegn" type="number" min="1" value="1" inputmode="numeric" aria-label="Number of veg meals"><button type="button" data-step="f-vegn:1" aria-label="One more veg meal">+</button><span class="muted">veg meal(s)</span></div>
+      </div>
       <label>Payment</label>
       <div class="seg" id="pay"><button type="button" aria-pressed="true" data-m="Cash">Cash</button><button type="button" aria-pressed="false" data-m="Unpaid">Hold, unpaid</button></div>
-      <label for="f-tix">Printed ticket numbers handed out <span class="req">*</span></label><input id="f-tix" required placeholder="e.g. 0141–0144">
       <div class="sum" id="sum"></div>
       <button class="go" id="go" type="submit">Record sale</button>
       <div class="err" id="err" role="alert"></div>
@@ -189,7 +201,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
   </section>
 
   <section id="v-orders" hidden>
-    <div class="tools"><input id="q" type="search" placeholder="Search name, phone, order # or chair number"><select id="fl" style="width:auto"><option value="">All orders</option><option value="Unpaid">Unpaid holds</option><option value="cx">Cancelled</option></select><button id="csv" type="button">Copy as spreadsheet</button></div>
+    <div class="tools"><input id="q" type="search" placeholder="Search name, phone, order # or chair number"><select id="fl" style="width:auto"><option value="">All orders</option><option value="Unpaid">Unpaid holds</option><option value="veg">Veg meals</option><option value="cx">Cancelled</option></select><button id="csv" type="button">Copy as spreadsheet</button></div>
     <div class="err" id="oerr"></div>
     <div class="panel scroll"><table class="stack" id="otable"><thead><tr><th>Order</th><th>Buyer</th><th class="n">Adult</th><th class="n">Kid</th><th>Chairs</th><th class="n">Total</th><th>Payment</th><th>Sold by</th><th></th></tr></thead><tbody></tbody></table><p class="muted" id="oempty"></p></div>
   </section>
@@ -252,7 +264,7 @@ row(151,11,T,452);row(162,11,T,414);row(173,5,TR,452);row(178,5,TR,414);row(183,
 const BLOCKS={right:[{t:'Right side',xs:R,a:1,b:71,stage:1}],left:[{t:'Left side',xs:L,a:72,b:150,stage:1}],
  back:[{t:'Back left',xs:L,a:183,b:200},{t:'Back centre',xs:T,a:151,b:172},{t:'Back right',xs:TR,a:173,b:182}]};
 const secOf=n=>n<=71?'right':n<=150?'left':'back';
-const phone=matchMedia('(max-width:700px)');let sect='right';
+const phone=matchMedia('(max-width:700px)');let sect='all';
 /* zoom */
 let zoom=1;const mb=()=>$('#mapbox');
 function setZoom(z,cx,cy){const box=mb(),svg=$('#map');if(!box||!svg)return;z=Math.min(4,Math.max(1,Math.round(z*100)/100));
@@ -260,7 +272,7 @@ function setZoom(z,cx,cy){const box=mb(),svg=$('#map');if(!box||!svg)return;z=Ma
   const fx=(box.scrollLeft+cx)/Math.max(1,box.scrollWidth),fy=(box.scrollTop+cy)/Math.max(1,box.scrollHeight);
   zoom=z;svg.style.width=(z*100)+'%';svg.style.minWidth=phone.matches?'0':(620*z)+'px';$('#zl').textContent=Math.round(z*100)+'%';
   box.scrollLeft=fx*box.scrollWidth-cx;box.scrollTop=fy*box.scrollHeight-cy}
-function buildGrids(){if(sect==='all'){$('#grids').innerHTML='<p class="muted" style="margin:0">Tap a part of the hall to jump to that section, or zoom in (+ or pinch) to pick chairs right on the map.</p>';return}
+function buildGrids(){if(sect==='all'){$('#grids').innerHTML='<p class="muted" style="margin:0">This is the whole hall. Tap Right, Left or Back above for bigger chair buttons, tap an area of the map to jump there, or zoom in to pick chairs right on the map.</p>';return}
  $('#grids').innerHTML=BLOCKS[sect].map(bk=>{const ss=SEATS.filter(s=>s.n>=bk.a&&s.n<=bk.b);const ys=[...new Set(ss.map(s=>s.y))].sort((p,q)=>p-q);
   return `<div class="blk-t">${bk.t}<span>${bk.a}–${bk.b}</span></div><div class="sg" style="grid-template-columns:repeat(${bk.xs.length},minmax(0,1fr))">`+
   ss.map(s=>`<button type="button" class="sb" data-n="${s.n}" id="b${s.n}" style="grid-column:${bk.xs.indexOf(s.x)+1};grid-row:${ys.indexOf(s.y)+1}">${s.n}</button>`).join('')+'</div>'+(bk.stage?'<div class="stage-h">Stage end ↓</div>':'')}).join('')+(sect==='back'?'<div class="stage-h">Floor seating &amp; stage this way ↓</div>':'')}
@@ -305,7 +317,7 @@ function quote(){const a=+$('#f-ad').value||0,k=+$('#f-kd').value||0,c=+$('#f-ch
   const list=a*price('adult')+k*price('kid')+c*price('chair');
   const on=!$('#adjp').hidden&&$('#f-adj').value!=='';const adj=on?Math.max(0,+$('#f-adj').value||0):null;
   return{a,k,c,list,adj,total:adj!=null?adj:list}}
-function renderSum(){const q=quote();
+function renderSum(){const q=quote();try{renderTix()}catch(e){}
   // trim picked chairs if the chair count went down (drop the most recent picks)
   if(sel.size>q.c){const arr=[...sel];while(arr.length>q.c)sel.delete(arr.pop());renderMap()}
   $('#chairpick').hidden=!q.c;
@@ -327,11 +339,11 @@ function sellerName(o){return o.byName||'Volunteer'}
 function fmtTime(ms){return new Date(ms).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 function renderOrders(){const q=$('#q').value.trim().toLowerCase(),f=$('#fl').value;
   let list=[...orders.values()].sort((a,b)=>(b.at||0)-(a.at||0));
-  if(f==='cx')list=list.filter(o=>o.status==='cancelled');else if(f)list=list.filter(o=>o.status!=='cancelled'&&o.method===f);
+  if(f==='cx')list=list.filter(o=>o.status==='cancelled');else if(f==='veg')list=list.filter(o=>o.status!=='cancelled'&&o.veg>0);else if(f)list=list.filter(o=>o.status!=='cancelled'&&o.method===f);
   if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(String).includes(q));
   $('#otable tbody').innerHTML=list.map(o=>{const cx=o.status==='cancelled';
     const act=!canWrite||cx?(cx?'<span class="tag">Cancelled</span>':''):(o.method==='Unpaid'?`<button type="button" data-paid="${esc(o.id)}">Mark paid (cash)</button> `:'')+`<button type="button" data-cx="${esc(o.id)}">Cancel</button>`;
-    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tix ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
+    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tickets: ${esc(o.tix)}</span>`:''}${o.veg?`<br><span class="tag veg">Veg ×${+o.veg}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
   $('#oempty').textContent=list.length?'':orders.size?'No orders match.':'No sales yet. Recorded sales show up here for every volunteer.'}
 
 function renderAll(){renderStats();renderMap();renderSum();renderOrders()}
@@ -359,7 +371,7 @@ $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(
   box.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null})}
 $('#grids').addEventListener('click',e=>{const b=e.target.closest('.sb');if(b)seatClick(+b.dataset.n)});
 $('#sect').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSect(b.dataset.s)});
-$('#cartgo').addEventListener('click',()=>{$('#checkout').scrollIntoView({behavior:'smooth'});setTimeout(()=>($('#f-tix').value?$('#go'):$('#f-tix')).focus({preventScroll:true}),400)});
+$('#cartgo').addEventListener('click',()=>{$('#checkout').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#go').focus({preventScroll:true}),400)});
 map.addEventListener('keydown',e=>{const g=e.target.closest('.s');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();seatClick(+g.dataset.n)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){sel.delete(+b.dataset.un);renderMap();renderSum()}});
 $('#f-seats').addEventListener('change',e=>{const bad=[];for(const part of e.target.value.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m){bad.push(part);continue}
@@ -367,6 +379,28 @@ $('#f-seats').addEventListener('change',e=>{const bad=[];for(const part of e.tar
   e.target.value='';$('#err').textContent=bad.length?'Not available: '+bad.slice(0,12).join(', '):'';renderMap();renderSum()});
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const[id,d]=b.dataset.step.split(':');const i=$('#'+id);i.value=Math.max(0,(+i.value||0)+ +d);renderSum()}));
 ['#f-ch','#f-ad','#f-kd','#f-adj'].forEach(s=>$(s).addEventListener('input',renderSum));
+const TIX={chair:{lo:1,hi:250,q:'#f-ch',l:'Chair'},adult:{lo:251,hi:500,q:'#f-ad',l:'Adult'},kid:{lo:501,hi:600,q:'#f-kd',l:'Kid'}};
+const tixVals={chair:[],adult:[],kid:[]};
+function usedTix(){const u=new Map();for(const o of active())for(const k in TIX)for(const n of (o.tickets?.[k]||[]))u.set(k+':'+n,o);return u}
+function renderTix(){for(const k in TIX){const t=TIX[k],n=+$(t.q).value||0,box=$('#tx-'+k);if(+box.dataset.n===n)continue;
+    box.dataset.n=n;tixVals[k].length=Math.min(tixVals[k].length,n);
+    box.innerHTML=Array.from({length:n},(_,j)=>`<label>${t.l} ticket ${j+1}<input inputmode="numeric" data-k="${k}" data-j="${j}" placeholder="${t.lo}–${t.hi}" value="${esc(tixVals[k][j]||'')}" aria-label="${t.l} ticket ${j+1} number"></label>`).join('')+(n?'<div class="tmsg" role="status"></div>':'')}}
+function checkTix(mark){const used=usedTix(),seen=new Set();let first='';
+  for(const k in TIX){const t=TIX[k],n=+$(t.q).value||0,msgs=[];
+    for(let j=0;j<n;j++){const raw=String(tixVals[k][j]??'').trim(),inp=document.querySelector(`#tx-${k} input[data-j="${j}"]`);let e='';
+      if(!raw)e=mark==='all'?`Enter the number for ${t.l} ticket ${j+1}.`:'';
+      else if(!/^\d+$/.test(raw))e=`${t.l} ticket ${j+1}: numbers only.`;
+      else{const v=+raw;if(v<t.lo||v>t.hi)e=`${t.l} ticket numbers go from ${t.lo} to ${t.hi} — ${v} isn't one.`;
+        else if(seen.has(v))e=`Ticket ${v} is entered twice.`;
+        else if(used.has(k+':'+v))e=`Ticket ${v} was already sold to ${used.get(k+':'+v).name}.`;seen.add(v)}
+      if(inp)inp.classList.toggle('bad',!!e);if(e){msgs.push(e);first=first||e}}
+    const m=document.querySelector(`#tx-${k} .tmsg`);if(m)m.textContent=msgs[0]||''}
+  return first}
+function tixList(){const o={};for(const k in TIX){const n=+$(TIX[k].q).value||0;o[k]=tixVals[k].slice(0,n).map(x=>+String(x).trim())}return o}
+const tixText=t=>['chair','adult','kid'].filter(k=>t?.[k]?.length).map(k=>TIX[k].l+' '+t[k].join(', ')).join(' · ');
+document.querySelectorAll('.tixbox').forEach(b=>{b.addEventListener('input',e=>{const i=e.target.closest('input');if(!i)return;tixVals[i.dataset.k][+i.dataset.j]=i.value;checkTix('typed')});
+  b.addEventListener('focusout',()=>checkTix('typed'))});
+$('#f-veg').addEventListener('change',()=>{$('#vegq').hidden=!$('#f-veg').checked;if($('#f-veg').checked&&!(+$('#f-vegn').value))$('#f-vegn').value=1});
 function closeAdj(){$('#adjp').hidden=true;$('#adjb').setAttribute('aria-expanded','false');$('#f-adj').value='';$('#f-why').value='';renderSum()}
 $('#adjb').addEventListener('click',()=>{$('#adjp').hidden=false;$('#adjb').setAttribute('aria-expanded','true');$('#f-adj').value=quote().list||'';renderSum();$('#f-adj').focus()});
 $('#adjx').addEventListener('click',closeAdj);
@@ -383,14 +417,16 @@ $('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
   if(sel.size!==q.c){err.textContent=`Pick ${q.c} chair${q.c===1?'':'s'} on the map — ${sel.size} picked so far.`;$('#chairpick').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(q.adj!=null){if(q.adj>q.list){err.textContent='The adjusted total can’t be more than the regular price ('+money(q.list)+').';$('#f-adj').focus();return}
     if(!$('#f-why').value.trim()){err.textContent='Add a reason for the subsidy.';$('#f-why').focus();return}}
-  if(!$('#f-tix').value.trim()){err.textContent='Add the printed ticket numbers you handed over.';$('#f-tix').focus();return}
+  {const te=checkTix('all');if(te){err.textContent=te;const b=document.querySelector('.tixbox input.bad');if(b)b.focus();return}}
+  const vegN=$('#f-veg').checked?Math.max(1,+$('#f-vegn').value||1):0;
+  if(vegN>q.a+q.k+q.c){err.textContent=`Veg meals (${vegN}) can’t be more than the number of tickets (${q.a+q.k+q.c}).`;$('#f-vegn').focus();return}
   if(t.a+q.a>cap('adultCap')){err.textContent=`Only ${cap('adultCap')-t.a} adult floor tickets left.`;return}
   if(t.k+q.k>cap('kidCap')){err.textContent=`Only ${cap('kidCap')-t.k} kid floor tickets left.`;return}
   const go=$('#go');go.disabled=true;go.textContent='Saving…';
   const nums=[...sel].sort((x,y)=>x-y),id=code();savingId=id;
   try{
     const o={name,phone:$('#f-phone').value.trim(),adults:q.a,kids:q.k,chairs:nums,
-      prices:{adult:price('adult'),kid:price('kid'),chair:price('chair')},listTotal:q.list,total:q.total,subsidy:q.adj!=null?{amount:Math.round((q.list-q.adj)*100)/100,reason:$('#f-why').value.trim()}:null,method,tix:$('#f-tix').value.trim(),by:me||'',byName:meName,at:Date.now(),status:'active'};
+      prices:{adult:price('adult'),kid:price('kid'),chair:price('chair')},listTotal:q.list,total:q.total,subsidy:q.adj!=null?{amount:Math.round((q.list-q.adj)*100)/100,reason:$('#f-why').value.trim()}:null,method,tickets:tixList(),tix:tixText(tixList()),veg:vegN,by:me||'',byName:meName,at:Date.now(),status:'active'};
     const taken=[];
     await runTransaction(fs,async tx=>{taken.length=0;const refs=nums.map(n=>doc(fs,'seats',String(n)));
       const ss=await Promise.all(refs.map(r=>tx.get(r)));
@@ -398,10 +434,10 @@ $('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
       if(taken.length)return;
       tx.set(doc(fs,'orders',id),o);refs.forEach(r=>tx.set(r,{order:id,at:Date.now()}))});
     if(taken.length){taken.forEach(n=>sel.delete(n));renderMap();renderSum();throw new Error(`Chair${taken.length>1?'s':''} ${taken.sort((x,y)=>x-y).join(', ')} just went to another sale. Pick again.`)}
-    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:''].filter(Boolean).join('\n')+`\n${q.adj!=null?'Regular price: '+money(q.list)+' (subsidized)\n':''}Total: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
+    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:'',`Ticket numbers: ${tixText(tixList())}`,vegN?`Veg meals: ${vegN}`:''].filter(Boolean).join('\n')+`\n${q.adj!=null?'Regular price: '+money(q.list)+' (subsidized)\n':''}Total: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
     $('#done').innerHTML=`<h3 style="font-size:20px">Sale recorded · ${esc(id)}</h3><p style="margin:6px 0;white-space:pre-line;font-size:14px">${esc(rcpt)}</p><button type="button" id="cp">Copy receipt text</button>`;
     $('#cp').onclick=()=>navigator.clipboard.writeText(rcpt).then(()=>$('#cp').textContent='Copied',()=>$('#cp').textContent='Copy blocked — select the text instead');
-    $('#seatinfo').textContent='';closeAdj();sel.clear();['#f-name','#f-phone','#f-tix'].forEach(s=>$(s).value='');$('#f-ch').value=0;$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
+    $('#seatinfo').textContent='';closeAdj();sel.clear();['#f-name','#f-phone'].forEach(s=>$(s).value='');for(const k in TIX){tixVals[k]=[];$('#tx-'+k).dataset.n='-1'}$('#f-veg').checked=false;$('#vegq').hidden=true;$('#f-vegn').value=1;setSect('all');$('#f-ch').value=0;$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
   }catch(x){err.textContent=x.message||'Could not save the sale. Check your connection and try again.'}
   savingId=null;go.disabled=!canWrite;go.textContent='Record sale'});
 
@@ -416,8 +452,8 @@ $('#otable').addEventListener('click',async e=>{const b=e.target.closest('[data-
   catch(x){$('#oerr').textContent='Could not cancel: '+x.message}});
 $('#otable').addEventListener('click',async e=>{const s=e.target.closest('[data-paid]');if(!s)return;s.disabled=true;
   try{await updateDoc(doc(fs,'orders',s.dataset.paid),{method:'Cash',paidAt:Date.now(),paidByName:meName})}catch(x){$('#oerr').textContent='Could not update: '+x.message}});
-$('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Adult','Kid','Chairs','Regular price','Total','Subsidy reason','Payment','Ticket numbers','Sold by','Status']];
-  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.adults,o.kids,(o.chairs||[]).join(' '),o.listTotal??o.total,o.total,o.subsidy?.reason||'',o.method,o.tix,sellerName(o),o.status]);
+$('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Adult','Kid','Chairs','Regular price','Total','Subsidy reason','Payment','Ticket numbers','Veg meals','Sold by','Status']];
+  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.adults,o.kids,(o.chairs||[]).join(' '),o.listTotal??o.total,o.total,o.subsidy?.reason||'',o.method,o.tix,o.veg||0,sellerName(o),o.status]);
   const tsv=rows.map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
   navigator.clipboard.writeText(tsv).then(()=>$('#csv').textContent='Copied — paste into a sheet',()=>$('#oerr').textContent='Copy was blocked by the browser.')});
 
@@ -431,12 +467,12 @@ $('#xlsx').addEventListener('click',async()=>{const b=$('#xlsx'),msg=$('#xerr');
       ['Chairs sold',sum(act,o=>(o.chairs||[]).length)],['Adult floor tickets',sum(act,o=>o.adults)],['Kid floor tickets',sum(act,o=>o.kids)],
       ['Orders (active)',act.length],['Orders cancelled',all.length-act.length],[],
       ['Cash collected ($)',sum(paid,o=>o.total)],['Unpaid holds ($)',sum(held,o=>o.total)],['Unpaid hold orders',held.length],
-      ['Subsidized orders',act.filter(o=>o.subsidy).length],['Total subsidy given ($)',sum(act,o=>o.subsidy?.amount||0)]];
-    const head=['Order','Time','Buyer','Phone','Chairs (qty)','Chair numbers','Adult','Kid','Regular price ($)','Total ($)','Subsidy reason','Payment','Ticket numbers','Sold by','Status'];
+      ['Subsidized orders',act.filter(o=>o.subsidy).length],['Total subsidy given ($)',sum(act,o=>o.subsidy?.amount||0)],[],['Veg meals requested',sum(act,o=>o.veg)]];
+    const head=['Order','Time','Buyer','Phone','Chairs (qty)','Chair numbers','Adult','Kid','Regular price ($)','Total ($)','Subsidy reason','Payment','Ticket numbers','Veg meals','Sold by','Status'];
     const rows=all.map(o=>[o.id,new Date(o.at||0),o.name||'',o.phone||'',(o.chairs||[]).length,(o.chairs||[]).join(', '),+o.adults||0,+o.kids||0,
-      +(o.listTotal??o.total)||0,+o.total||0,o.subsidy?.reason||'',o.method==='Unpaid'?'Unpaid (hold)':(o.method||''),o.tix||'',o.byName||'',o.status==='cancelled'?'Cancelled':'Active']);
+      +(o.listTotal??o.total)||0,+o.total||0,o.subsidy?.reason||'',o.method==='Unpaid'?'Unpaid (hold)':(o.method||''),o.tix||'',+o.veg||0,o.byName||'',o.status==='cancelled'?'Cancelled':'Active']);
     const wb=X.utils.book_new();const s1=X.utils.aoa_to_sheet(summary);s1['!cols']=[{wch:26},{wch:22}];
-    const s2=X.utils.aoa_to_sheet([head,...rows],{cellDates:true,dateNF:'yyyy-mm-dd hh:mm'});s2['!cols']=head.map((h,i)=>({wch:[12,17,22,14,8,18,6,6,10,9,24,13,16,16,10][i]}));
+    const s2=X.utils.aoa_to_sheet([head,...rows],{cellDates:true,dateNF:'yyyy-mm-dd hh:mm'});s2['!cols']=head.map((h,i)=>({wch:[12,17,22,14,8,18,6,6,10,9,24,13,26,9,16,10][i]}));
     X.utils.book_append_sheet(wb,s1,'Summary');X.utils.book_append_sheet(wb,s2,'Orders');
     const pad=x=>String(x).padStart(2,'0');X.writeFile(wb,`DMJK-NYE-tickets-${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.xlsx`);
     msg.style.color='var(--ok)';msg.textContent=`Downloaded — ${all.length} order${all.length===1?'':'s'}.`}
@@ -477,7 +513,7 @@ $('#blk').addEventListener('click',()=>{blockMode=!blockMode;$('#blk').setAttrib
 
 let formSeen=false;const fio=new IntersectionObserver(es=>{formSeen=es[0].isIntersecting;document.body.classList.toggle('formseen',formSeen)},{threshold:.25});fio.observe($('#checkout'));
 /* ---- connect ---- */
-buildGrids();renderAll();
+setSect('all');renderAll();
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);
 const ADMINS=(ADMIN_EMAILS||[]).map(x=>x.toLowerCase());
 $('#signin').addEventListener('click',async()=>{$('#gerr').textContent='';const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
