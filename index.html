@@ -79,6 +79,9 @@ tr.cx td{opacity:.5;text-decoration:line-through}tr.cx td:last-child{text-decora
 td button{min-height:36px;padding:4px 10px;font-size:13px}
 .muted{color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
+.rq{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.rq>div{flex:1 1 200px}.rq small{color:var(--mute);display:block;overflow-wrap:anywhere}
+.rq button{min-height:40px;padding:6px 14px}.rq .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--yel);color:#2c2457;font-size:12px;line-height:20px;text-align:center}
 textarea{width:100%;font:16px "Montserrat",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .who{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:8px;font-size:14px}.who button{min-height:36px;padding:4px 12px;background:transparent;color:#fff;border-color:#fff8}
 .gate{max-width:560px;margin:0 auto 20px;text-align:left}
@@ -124,7 +127,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
   <div class="note" id="note">Connecting…</div>
   <section class="panel gate" id="gate" hidden>
     <h2 style="font-size:28px">Volunteer sign-in</h2>
-    <p id="gatemsg">Sign in with the Google account the organizer added to the volunteer list.</p>
+    <p id="gatemsg">Sign in with your Google account. New volunteers are let in once an organizer approves them.</p>
     <button type="button" class="go" id="signin" style="max-width:340px">Sign in with Google</button>
     <button type="button" id="gout" hidden>Sign in with a different account</button>
     <div class="err" id="gerr"></div>
@@ -173,6 +176,16 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 
   <section id="v-settings" hidden>
     <div class="panel" style="max-width:640px">
+      <div id="admin" style="margin-bottom:28px">
+      <h2 style="font-size:24px">Access requests</h2>
+      <p class="muted">Anyone can sign in with Google, but they can't see or sell anything until an organizer approves them here.</p>
+      <div id="reqs"></div>
+      <h3 style="font-size:20px;margin-top:22px">Approved volunteers</h3>
+      <p class="muted">Organizers listed in firebase-config.js always have access and aren't shown here.</p>
+      <div id="vlist"></div>
+      <div class="tools" style="margin-top:10px;margin-bottom:0"><input id="vadd" type="email" placeholder="Add emails, separated by commas"><button type="button" id="vaddb">Add</button></div>
+      <div class="err" id="verr" role="status"></div>
+      </div>
       <h2 style="font-size:24px">Prices and capacity</h2>
       <p class="muted">Only organizers can change these. Totals on new sales use the prices saved here; past orders keep the price they were sold at.</p>
       <div class="two"><div><label for="p-chair">Chair price ($)</label><input id="p-chair" type="number" min="0" step="0.01"></div><div><label for="p-ad">Adult floor price ($)</label><input id="p-ad" type="number" min="0" step="0.01"></div></div>
@@ -183,11 +196,6 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
       <h3 style="font-size:20px;margin-top:22px">Hold chairs back</h3>
       <p class="muted">Turn this on, then tap chairs on the Sell map to hold them for committee, guests or accessibility. Tap again to release.</p>
       <button type="button" id="blk" aria-pressed="false">Hold mode: off</button>
-      <h3 style="font-size:20px;margin-top:22px">Volunteers who can sell</h3>
-      <p class="muted">One Google email per line. Each volunteer signs in with that account. Organizers listed in firebase-config.js always have access.</p>
-      <textarea id="vols" rows="7" placeholder="volunteer1@gmail.com&#10;volunteer2@gmail.com"></textarea>
-      <button class="go" id="savevols" type="button" style="background:var(--plumbg);border-color:var(--plumbg)">Save volunteer list</button>
-      <div class="err" id="verr"></div>
     </div>
   </section>
 </main>
@@ -359,9 +367,28 @@ function fillCfg(){$('#p-chair').value=cfg.prices?.chair??'';$('#p-ad').value=cf
 $('#savecfg').addEventListener('click',async()=>{const n=s=>Math.max(0,+$(s).value||0);
   try{await setDoc(doc(fs,'config','main'),{prices:{chair:n('#p-chair'),adult:n('#p-ad'),kid:n('#p-kd')},adultCap:n('#c-ad'),kidCap:n('#c-kd')});$('#serr').style.color='var(--ok)';$('#serr').textContent='Saved.'}
   catch(x){$('#serr').style.color='';$('#serr').textContent='Only organizers can change settings.'}});
-$('#savevols').addEventListener('click',async()=>{const emails=[...new Set($('#vols').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@')))];
-  try{await setDoc(doc(fs,'config','access'),{emails});$('#vols').value=emails.join('\n');$('#verr').style.color='var(--ok)';$('#verr').textContent=`Saved — ${emails.length} volunteer${emails.length===1?'':'s'}.`}
-  catch(x){$('#verr').style.color='';$('#verr').textContent='Only organizers can change the volunteer list.'}});
+/* ---- access requests (organizers) ---- */
+let reqs=new Map(),access=[];
+const vmsg=(t,ok)=>{$('#verr').style.color=ok?'var(--ok)':'';$('#verr').textContent=t};
+const saveAccess=emails=>setDoc(doc(fs,'config','access'),{emails:[...new Set(emails.map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@')))]});
+function renderAdmin(){if(!isAdmin){$('#admin').hidden=true;document.querySelector('nav a[href="#settings"]').textContent='Settings';return}
+  $('#admin').hidden=false;const all=[...reqs.values()].sort((a,b)=>(a.at||0)-(b.at||0));const pend=all.filter(r=>r.status==='pending'),dec=all.filter(r=>r.status==='declined');
+  const row=(r,btns)=>`<div class="rq"><div><b>${esc(r.name||'No name')}</b><small>${esc(r.email)} · ${esc(fmtTime(r.at||0))}</small></div>${btns}</div>`;
+  $('#reqs').innerHTML=(pend.length?pend.map(r=>row(r,`<button type="button" class="yes" data-ok="${esc(r.id)}">Approve</button><button type="button" data-no="${esc(r.id)}">Decline</button>`)).join(''):'<p class="muted">No one is waiting.</p>')+
+    (dec.length?`<p class="muted" style="margin:14px 0 0">Declined</p>`+dec.map(r=>row(r,`<button type="button" data-ok="${esc(r.id)}">Approve</button><button type="button" data-del="${esc(r.id)}">Clear</button>`)).join(''):'');
+  $('#vlist').innerHTML=access.length?access.slice().sort().map(e=>`<div class="rq"><div>${esc(e)}</div><button type="button" data-rm="${esc(e)}">Remove</button></div>`).join(''):'<p class="muted">No volunteers approved yet.</p>';
+  const a=document.querySelector('nav a[href="#settings"]');a.innerHTML='Settings'+(pend.length?`<span class="badge" aria-label="${pend.length} waiting">${pend.length}</span>`:'')}
+$('#admin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!isAdmin)return;t.disabled=true;
+  try{
+    if(t.dataset.ok){const r=reqs.get(t.dataset.ok);await saveAccess([...access,r.email]);await updateDoc(doc(fs,'requests',r.id),{status:'approved',decidedAt:Date.now(),decidedBy:meName});vmsg(`${r.name||r.email} can now sell tickets.`,1)}
+    else if(t.dataset.no){await updateDoc(doc(fs,'requests',t.dataset.no),{status:'declined',decidedAt:Date.now(),decidedBy:meName});vmsg('Request declined.',1)}
+    else if(t.dataset.del){await deleteDoc(doc(fs,'requests',t.dataset.del));vmsg('Cleared. If they sign in again, they’ll show up as a new request.',1)}
+    else if(t.dataset.rm){const em=t.dataset.rm;await saveAccess(access.filter(x=>x!==em));for(const r of reqs.values())if(r.email===em)await deleteDoc(doc(fs,'requests',r.id));vmsg(`${em} no longer has access.`,1)}
+    else if(t.id==='vaddb'){const parts=$('#vadd').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);const good=parts.filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)),bad=parts.filter(x=>!good.includes(x));
+      if(!good.length){vmsg('Type at least one full email address.');t.disabled=false;return}
+      await saveAccess([...access,...good]);$('#vadd').value=bad.join(', ');vmsg(`Added ${good.length} email${good.length>1?'s':''}.`+(bad.length?` Check these, they don’t look like emails: ${bad.join(', ')}`:''),1)}
+  }catch(x){vmsg('Could not save that change ('+(x.code||x.message)+').')}
+  t.disabled=false});
 $('#blk').addEventListener('click',()=>{blockMode=!blockMode;$('#blk').setAttribute('aria-pressed',blockMode);$('#blk').textContent='Hold mode: '+(blockMode?'on — tap chairs on the Sell map':'off');
   $('#seatinfo').textContent=blockMode?'Hold mode is on: tapping a chair holds or releases it.':''});
 
@@ -376,24 +403,39 @@ $('#signin').addEventListener('click',async()=>{$('#gerr').textContent='';const 
       :(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')?'The sign-in window was closed before finishing. Tap Sign in to try again.'
       :c==='auth/unauthorized-domain'?'This site address isn\u2019t allowed yet. In Firebase: Security \u2192 Authentication \u2192 Settings \u2192 Authorized domains, add '+location.hostname+'.'
       :'Sign-in failed ('+(c||e.message)+'). If you opened this link inside WhatsApp, Instagram or another app, open it in Safari or Chrome instead.'}});
-function stop(){unsubs.forEach(u=>u());unsubs=[];orders=new Map();seats=new Map();cfg={};ready=false}
+let reqUnsub=null,reqState=null,started=false,asked=false,gen=0,email='';
+function stopData(){gen++;unsubs.forEach(u=>u());unsubs=[];orders=new Map();seats=new Map();cfg={};ready=false;started=false}
+function stop(){stopData();if(reqUnsub){reqUnsub();reqUnsub=null}reqState=null;asked=false;reqs=new Map();access=[]}
 function gate(msg,showBtn){document.body.classList.add('out');$('#gate').hidden=false;$('#gatemsg').textContent=msg;$('#signin').hidden=!showBtn;$('#gout').hidden=showBtn;$('#note').textContent=''}
 $('#gout').addEventListener('click',()=>signOut(auth));
-onAuthStateChanged(auth,u=>{stop();renderAll();
-  if(!u){me=null;meName='';canWrite=false;$('#who').innerHTML='';gate('Sign in with the Google account the organizer added to the volunteer list.',true);return}
-  me=u.uid;meName=u.displayName||u.email;const email=(u.email||'').toLowerCase();isAdmin=ADMINS.includes(email);
-  $('#who').innerHTML=`<span>${esc(email)}</span><button type="button" id="out">Sign out</button>`;$('#out').onclick=()=>signOut(auth);
-  document.body.classList.remove('out');$('#gate').hidden=true;$('#note').textContent='Loading sales…';
-  canWrite=true;$('#go').disabled=false;$('#savecfg').disabled=!isAdmin;$('#blk').disabled=!isAdmin;$('#savevols').disabled=!isAdmin;$('#vols').disabled=!isAdmin;
-  const timer=setTimeout(()=>{if(!ready)$('#note').textContent='Can’t reach the sales database yet — check your connection. Numbers may be out of date.'},10000);
-  const ok=snap=>{if(!snap.metadata.fromCache){ready=true;clearTimeout(timer);$('#note').textContent=''}};
-  const fail=e=>{clearTimeout(timer);stop();renderAll();canWrite=false;
-    if(e.code==='permission-denied')gate(`You're signed in as ${email}, but this email isn't on the volunteer list yet. Ask the organizer to add it under Settings, then reload.`,false);
-    else $('#note').textContent='Lost connection to the sales database ('+e.code+'). Reload the page to reconnect.'};
+function showReq(){if(reqState==='pending')gate(`Thanks, ${meName}! Your request to sell tickets is waiting for an organizer to approve it. This page opens by itself once you’re approved, so you can keep it open or come back later.`,false);
+  else if(reqState==='declined')gate(`An organizer declined access for ${email}. If that’s a mistake, ask them to approve you under Settings → Access requests.`,false)}
+function start(){if(started)return;started=true;const g=gen;
+  document.body.classList.remove('out');$('#gate').hidden=true;$('#note').textContent='Loading sales…';canWrite=true;$('#go').disabled=false;
+  const timer=setTimeout(()=>{if(!ready&&g===gen)$('#note').textContent='Can’t reach the sales database yet — check your connection. Numbers may be out of date.'},10000);
+  const ok=snap=>{if(g===gen&&!snap.metadata.fromCache){ready=true;clearTimeout(timer);$('#note').textContent=''}};
+  const fail=async e=>{if(g!==gen)return;clearTimeout(timer);stopData();renderAll();canWrite=false;
+    if(e.code!=='permission-denied'){$('#note').textContent='Lost connection to the sales database ('+e.code+'). Reload the page to reconnect.';return}
+    if(reqState==='none'&&!asked){asked=true;gate('Sending your access request…',false);
+      try{await setDoc(doc(fs,'requests',me),{email,name:meName,status:'pending',at:Date.now()})}catch(x){gate('Could not send your access request ('+(x.code||x.message)+'). Reload the page to try again.',false)}}
+    else if(reqState==='approved')gate('An organizer removed your access. If that’s a mistake, ask them to approve you again.',false);
+    else showReq()};
   unsubs.push(onSnapshot(collection(fs,'orders'),s=>{orders=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ok(s);renderAll()},fail));
   unsubs.push(onSnapshot(collection(fs,'seats'),s=>{seats=new Map(s.docs.map(d=>[d.id,d.data()]));for(const n of [...sel]){const v=seats.get(String(n));if(v?.order||v?.blocked)sel.delete(n)}renderAll()},fail));
   unsubs.push(onSnapshot(doc(fs,'config','main'),s=>{cfg=s.exists()?s.data():{};fillCfg();renderAll()},fail));
-  if(isAdmin)unsubs.push(onSnapshot(doc(fs,'config','access'),s=>{if(document.activeElement!==$('#vols'))$('#vols').value=(s.exists()?s.data().emails||[]:[]).join('\n')},()=>{}));
+  if(isAdmin){unsubs.push(onSnapshot(collection(fs,'requests'),s=>{reqs=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));renderAdmin()},()=>{}));
+    unsubs.push(onSnapshot(doc(fs,'config','access'),s=>{access=s.exists()?(s.data().emails||[]):[];renderAdmin()},()=>{}))}
+}
+onAuthStateChanged(auth,u=>{stop();renderAll();
+  if(!u){me=null;meName='';isAdmin=false;canWrite=false;$('#who').innerHTML='';renderAdmin();gate('Sign in with your Google account. New volunteers are let in once an organizer approves them.',true);return}
+  me=u.uid;meName=u.displayName||u.email;email=(u.email||'').toLowerCase();isAdmin=ADMINS.includes(email);
+  $('#who').innerHTML=`<span>${esc(email)}</span><button type="button" id="out">Sign out</button>`;$('#out').onclick=()=>signOut(auth);
+  $('#savecfg').disabled=!isAdmin;$('#blk').disabled=!isAdmin;renderAdmin();
+  if(isAdmin){reqState='admin';start();return}
+  gate('Checking your access…',false);
+  reqUnsub=onSnapshot(doc(fs,'requests',me),s=>{reqState=s.exists()?s.data().status:'none';
+    if(reqState==='approved'||reqState==='none')start();else{stopData();renderAll();showReq()}},
+    e=>gate('Could not check your access ('+e.code+'). Reload the page to try again.',false));
 });
 }
 </script>
