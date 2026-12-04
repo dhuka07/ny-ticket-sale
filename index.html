@@ -46,6 +46,7 @@ nav a[aria-current]{background:var(--bg);color:var(--plumbg)}
 .veg{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .sw{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;cursor:pointer;min-height:44px}.sw input{width:24px;height:24px;min-height:0;accent-color:#2f8a4a;margin:0}
 .veg .qty input{width:56px}.tag.veg{background:#2f8a4a;color:#fff}
+.otot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.otot span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap}.otot b{font-family:"Fredoka",sans-serif;font-size:18px;margin-right:4px}.otot .vg{border-color:#2f8a4a;color:#2f8a4a}
 .adj{margin-top:14px}#adjb{background:transparent;border-style:dashed;width:100%}#adjb[aria-expanded=true]{display:none}
 #adjp{border:1.5px dashed var(--mag);border-radius:12px;padding:4px 12px 12px;background:light-dark(#fff0f6,#3a1a33)}
 .tag.sub{background:var(--mag);color:#fff}.strike{text-decoration:line-through;color:var(--mute)}
@@ -202,8 +203,9 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 
   <section id="v-orders" hidden>
     <div class="tools"><input id="q" type="search" placeholder="Search name, phone, order # or chair number"><select id="fl" style="width:auto"><option value="">All orders</option><option value="Unpaid">Unpaid holds</option><option value="veg">Veg meals</option><option value="cx">Cancelled</option></select><button id="csv" type="button">Copy as spreadsheet</button></div>
+    <div class="otot" id="otot"></div>
     <div class="err" id="oerr"></div>
-    <div class="panel scroll"><table class="stack" id="otable"><thead><tr><th>Order</th><th>Buyer</th><th class="n">Adult</th><th class="n">Kid</th><th>Chairs</th><th class="n">Total</th><th>Payment</th><th>Sold by</th><th></th></tr></thead><tbody></tbody></table><p class="muted" id="oempty"></p></div>
+    <div class="panel scroll"><table class="stack" id="otable"><thead><tr><th>Order</th><th>Buyer</th><th class="n">Adult</th><th class="n">Kid</th><th>Chairs</th><th class="n">Veg meals</th><th class="n">Total</th><th>Payment</th><th>Sold by</th><th></th></tr></thead><tbody></tbody></table><p class="muted" id="oempty"></p></div>
   </section>
 
   <section id="v-settings" hidden>
@@ -337,13 +339,15 @@ function renderSum(){const q=quote();try{renderTix()}catch(e){}
 function sellerName(o){return o.byName||'Volunteer'}
 
 function fmtTime(ms){return new Date(ms).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
-function renderOrders(){const q=$('#q').value.trim().toLowerCase(),f=$('#fl').value;
+function renderOrders(){{const act=active(),sm=f=>act.reduce((t,o)=>t+(+f(o)||0),0);
+    $('#otot').innerHTML=[[act.length,'active orders'],[sm(o=>(o.chairs||[]).length),'chairs'],[sm(o=>o.adults),'adult'],[sm(o=>o.kids),'kid'],[sm(o=>o.veg),'veg meals','vg']]
+      .map(([n,l,c])=>`<span class="${c||''}"><b>${n}</b>${l}</span>`).join('')}const q=$('#q').value.trim().toLowerCase(),f=$('#fl').value;
   let list=[...orders.values()].sort((a,b)=>(b.at||0)-(a.at||0));
   if(f==='cx')list=list.filter(o=>o.status==='cancelled');else if(f==='veg')list=list.filter(o=>o.status!=='cancelled'&&o.veg>0);else if(f)list=list.filter(o=>o.status!=='cancelled'&&o.method===f);
   if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(String).includes(q));
   $('#otable tbody').innerHTML=list.map(o=>{const cx=o.status==='cancelled';
     const act=!canWrite||cx?(cx?'<span class="tag">Cancelled</span>':''):(o.method==='Unpaid'?`<button type="button" data-paid="${esc(o.id)}">Mark paid (cash)</button> `:'')+`<button type="button" data-cx="${esc(o.id)}">Cancel</button>`;
-    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tickets: ${esc(o.tix)}</span>`:''}${o.veg?`<br><span class="tag veg">Veg ×${+o.veg}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
+    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tickets: ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${+o.veg?`<span class="tag veg">${+o.veg} veg</span>`:'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
   $('#oempty').textContent=list.length?'':orders.size?'No orders match.':'No sales yet. Recorded sales show up here for every volunteer.'}
 
 function renderAll(){renderStats();renderMap();renderSum();renderOrders()}
