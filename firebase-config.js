@@ -11,5 +11,5 @@ export const firebaseConfig = {
 // 2) Organizers: these Google emails can change prices, hold chairs and manage the volunteer list.
 //    Use the same emails in firestore.rules.
 export const ADMIN_EMAILS = [
-  "saifdhuka07@gmail.com",
+  "saifdhuka07@gmail.com", "naurin.mak95@gmail.com", "donmills.captain@gmail.com"
 ];
