@@ -307,9 +307,11 @@ function totals(){let a=0,k=0,rev=0,unpaid=0;for(const o of active()){a+=+o.adul
 
 function renderStats(){const t=totals();
   const tile=(lab,v,max,col,stub)=>`<div class="st"><div class="m"><b>${v}<small style="font-size:.55em;color:var(--mute)"> / ${max}</small></b><span>${lab} · ${Math.max(0,max-v)} left</span><div class="bar"><i style="width:${Math.min(100,max?v/max*100:0)}%;background:${col}"></i></div></div><div class="stub" style="background:${col}">${stub}</div></div>`;
-  $('#stats').innerHTML=tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
+  // $('#stats').innerHTML=tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
+  // `<div class="st"><div class="m"><b>${money(t.rev)}</b><span>Cash collected${t.unpaid?` · ${money(t.unpaid)} on hold`:''}</span></div><div class="stub" style="background:var(--mag)">CASH</div></div>`}
+  $('#stats').innerHTML=`<div style="grid-column:1/-1;font:700 22px 'Fredoka',sans-serif;color:var(--plumbg)">${t.a+t.k+t.c} ticket${t.a+t.k+t.c===1?'':'s'} sold</div>`+tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
   `<div class="st"><div class="m"><b>${money(t.rev)}</b><span>Cash collected${t.unpaid?` · ${money(t.unpaid)} on hold`:''}</span></div><div class="stub" style="background:var(--mag)">CASH</div></div>`}
-
+   
 function renderMap(){for(const s of SEATS){const g=document.getElementById('s'+s.n),v=seats.get(String(s.n));
   g.classList.toggle('sold',!!v?.order);g.classList.toggle('blk',!v?.order&&!!v?.blocked);g.classList.toggle('sel',sel.has(s.n));
   g.setAttribute('aria-label',`Chair ${s.n}, ${v?.order?'sold':v?.blocked?'held':sel.has(s.n)?'selected':'available'}`);
