@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMJK NYE Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Event-day check-in: same look as the ticket desk (cream, plum, marigold, sky, magenta). */
+:root{color-scheme:light dark;
+--bg:light-dark(#feeac7,#1f1733);--card:light-dark(#fff8ea,#2b2045);--ink:light-dark(#2c2457,#fdeccc);--mute:light-dark(#6e5a72,#c4b3c8);
+--line:light-dark(#f0cf98,#45365f);--plum:light-dark(#88267b,#e08ad6);--plumbg:#88267b;--gold:#faa332;--sky:#00a9d5;--mag:#ed1b84;--yel:#fec729;--ok:#2f8a4a;
+--seat:light-dark(#fff,#33264f);--wall:light-dark(#4b4652,#8a8291)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Montserrat",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka",system-ui,sans-serif;line-height:1.1;margin:0}
+.navband{background:var(--plumbg);color:#fff;display:flex;align-items:flex-end;gap:0 18px;flex-wrap:wrap;padding:14px max(4vw,16px) 0;position:relative}
+.navband:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(var(--mag) 0 3px,var(--yel) 3px 6px,var(--sky) 6px 9px)}
+.navband h1{font-size:24px;font-weight:700;padding-bottom:10px;width:100%}.navband h1 span{color:var(--yel)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--plumbg)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:8px;font-size:14px}.who button{min-height:36px;padding:4px 12px;background:transparent;color:#fff;border-color:#fff8}
+.wrap{max-width:900px;margin:0 auto;padding:24px max(4vw,14px) 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font:16px "Montserrat",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+button{font:800 15px "Montserrat",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+input:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.go{background:var(--mag);border-color:var(--mag);color:#fff;box-shadow:0 3px 0 #b30f62}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--plum);text-decoration:underline;font-weight:800}
+.err{color:var(--mag);font-weight:800;font-size:14px;min-height:20px;margin-top:6px}
+.muted{color:var(--mute);font-size:14px}
+.note{padding:10px 14px;border-radius:12px;background:light-dark(#fde7c2,#4a3214);margin-bottom:14px;font-size:15px}.note:empty{display:none}
+[hidden]{display:none!important}
+.gate{max-width:480px;margin:0 auto}
+/* finder */
+.find{position:sticky;top:0;z-index:4;box-shadow:0 6px 16px #2c245714}
+.qrow{display:flex;gap:8px}.qrow input{flex:1;font:700 26px "Fredoka",sans-serif;letter-spacing:.04em;min-height:58px}
+.qrow button{flex:none;min-height:58px}.qrow .go{padding:0 22px;font-size:18px}
+.mode{display:flex;gap:6px;margin-top:8px}.mode button{flex:1;min-height:38px;font-size:13px}.mode button[aria-pressed=true]{background:var(--plumbg);border-color:var(--plumbg);color:#fff}
+/* party card */
+.party{border-width:2px}
+.banner{border-radius:12px;padding:12px 14px;font-weight:800;margin-bottom:12px;font-size:16px}
+.banner.bad{background:var(--mag);color:#fff}.banner.warn{background:var(--yel);color:#2c2457}.banner.good{background:#2f8a4a;color:#fff}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.ph h2{font-size:30px}.ph .meta{font-size:14px;color:var(--mute)}
+.guide{margin-top:12px;border-radius:12px;padding:12px;background:var(--bg);border:1.5px solid var(--line)}
+.guide b{font-family:"Fredoka",sans-serif;font-size:18px}.guide ul{margin:6px 0 0;padding-left:18px}.guide li{margin:3px 0}
+.mini{margin-top:8px;border-radius:10px;overflow:hidden;background:var(--card)}.mini svg{display:block;width:100%;height:auto}
+.mini .s rect{fill:var(--seat);stroke:var(--line);stroke-width:1.2}.mini .s text{font:700 9px "Montserrat",sans-serif;fill:var(--mute);text-anchor:middle}
+.mini .s.me rect{fill:var(--mag);stroke:var(--mag);stroke-width:3}.mini .s.me text{fill:#fff;font-size:10px}
+.vegline{margin-top:12px;font-weight:700;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.veg{background:#2f8a4a;color:#fff}.pill.reg{background:var(--gold);color:#2c2457}.pill.in{background:var(--sky);color:#fff}.pill.no{background:var(--line);color:var(--ink)}
+.tl{margin-top:12px;display:grid;gap:8px}
+.tk{display:flex;flex-wrap:wrap;align-items:stretch;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.tk.hi{border-color:var(--mag);box-shadow:0 0 0 3px #ed1b8433}
+.tk .tg{width:12px;flex:none}
+.tk .tb{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px}
+.tk .tn{flex:1 1 150px}.tk .tn b{display:block;font:700 22px/1.1 "Fredoka",sans-serif}.tk .tn small{color:var(--mute);font-size:13px}
+.tk .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.arr{display:flex;align-items:center;gap:8px;font-weight:800;min-height:44px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.arr input{width:24px;height:24px;min-height:0;margin:0;accent-color:#00a9d5}
+.arr.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.food{display:flex;gap:6px;flex-wrap:wrap}.food span{font-size:13px;font-weight:800;color:var(--mute);align-self:center}
+.food button{min-height:44px;padding:4px 14px}
+.food button[aria-pressed=true][data-f=regular]{background:var(--gold);border-color:var(--gold);color:#2c2457}
+.food button[aria-pressed=true][data-f=veg]{background:#2f8a4a;border-color:#2f8a4a;color:#fff}
+.allbtn{margin-top:12px;width:100%}
+.list button.pick{display:flex;justify-content:space-between;width:100%;text-align:left;margin-bottom:6px;gap:8px}
+.recent div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(26px,5vw,40px)/1 "Fredoka",sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.main{grid-column:span 2;background:var(--plumbg);color:#fff;border-color:var(--plumbg)}.kpi.main span{color:#fff;opacity:.85}
+.bar{height:10px;border-radius:5px;background:#ffffff40;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+.rows{display:grid;gap:8px}.rw{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.rw .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.rw .tr i{display:block;height:100%}
+.rw .n{font-weight:800;white-space:nowrap;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:13px;color:var(--mute);padding:7px 6px;border-bottom:2px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.tools input{flex:1 1 200px;width:auto;min-height:44px}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.navband h1{font-size:20px;padding-bottom:6px}.who{width:100%;margin:0;padding:0 0 8px;font-size:13px;order:1}.who span{flex:1;overflow:hidden;text-overflow:ellipsis}nav{order:2}
+  .wrap{padding:14px 10px 60px}.panel{padding:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ph h2{font-size:26px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:800}.stack td.n{text-align:left}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="navband"><h1>New Year’s Eve 2027 <span>· Check-in</span></h1><nav id="nav" hidden><a href="#check">Check in</a><a href="#live">Live dashboard</a></nav><div class="who" id="who"></div></div></header>
+<main class="wrap">
+  <div class="note" id="note"></div>
+
+  <section class="panel gate" id="gate" hidden>
+    <h2 style="font-size:28px">Ticket check-in</h2>
+    <p id="gmsg">Enter your name and the event code from the organizer to start checking in guests.</p>
+    <label for="g-name">Your name</label><input id="g-name" autocomplete="name">
+    <label for="g-pin">Event code</label><input id="g-pin" inputmode="numeric" autocomplete="off">
+    <button class="go" id="g-go" type="button" style="width:100%;margin-top:14px">Start checking in</button>
+    <div class="err" id="g-err" role="alert"></div>
+    <p class="muted">Organizer? <button type="button" class="linkbtn" id="g-google">Sign in with Google</button> for the live dashboard.</p>
+  </section>
+
+  <section id="v-check" hidden>
+    <form class="panel find" id="find" autocomplete="off">
+      <label for="q" id="qlab">Ticket number</label>
+      <div class="qrow"><input id="q" inputmode="numeric" placeholder="e.g. 102"><button type="button" id="addw" title="Wheelchair tickets 251W / 252W">+W</button><button class="go" type="submit">Find</button></div>
+      <div class="mode"><button type="button" data-mode="num" aria-pressed="true">Ticket number</button><button type="button" data-mode="name" aria-pressed="false">Buyer name</button></div>
+    </form>
+    <div id="res"></div>
+    <div class="panel"><h3 style="font-size:20px">Latest check-ins</h3><div class="recent" id="recent"></div></div>
+  </section>
+
+  <section id="v-live" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h3 style="font-size:20px;margin-bottom:10px">Arrivals by ticket type</h3><div class="rows" id="bytype"></div></div>
+    <div class="panel"><h3 style="font-size:20px;margin-bottom:10px">Food</h3><div class="rows" id="foodrows"></div><p class="muted" id="foodnote" style="margin:10px 0 0"></p></div>
+    <div class="panel"><h3 style="font-size:20px">Unpaid holds</h3><p class="muted" style="margin:4px 0 8px">Collect cash when they arrive.</p><div class="scroll"><table class="stack" id="unpaid"><thead><tr><th>Buyer</th><th>Phone</th><th class="n">Owes</th><th>Arrived</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="panel"><h3 style="font-size:20px">Not arrived yet</h3>
+      <div class="tools" style="margin-top:8px"><input id="nq" type="search" placeholder="Filter by name or ticket"></div>
+      <div class="scroll"><table class="stack" id="notyet"><thead><tr><th>Buyer</th><th>Phone</th><th class="n">Still to arrive</th><th>Tickets</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="panel"><h3 style="font-size:20px">Checker access</h3>
+      <p class="muted">Checkers open this page, type their name and this event code. Change the code to stop new people joining; "Remove all checkers" signs out everyone already in.</p>
+      <div class="tools"><input id="pin" inputmode="numeric" placeholder="Event code, e.g. 2027"><button type="button" class="go" id="savepin">Save code</button></div>
+      <p id="chk" class="muted"></p><button type="button" id="rmall">Remove all checkers</button>
+      <div class="err" id="perr" role="status"></div></div>
+    <p class="muted" id="upd"></p>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tm=ms=>ms?new Date(ms).toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}):'';
+const TYPES={chair:{l:'Chair',c:'var(--plumbg)'},adult:{l:'Adult',c:'var(--gold)'},kid:{l:'Kid',c:'var(--sky)'}};
+
+/* ---- hall layout (same as the ticket desk) ---- */
+const SEATS=[];const row=(s,c,xs,y)=>{for(let i=0;i<c;i++)SEATS.push({n:s+i,x:xs[i],y})};
+const R=[754,779,804,829,854,879],L=[78,103,128,153,178,203,228,253,279],T=[389,415,441,467,493,519,545,571,597,622,648],TR=[754,780,806,831,856];
+[[1,940],[7,900],[13,859],[19,819],[25,778],[31,738],[37,697]].forEach(([s,y])=>row(s,6,R,y));
+row(43,5,R.slice(1),657);[[48,617],[54,576],[60,534],[66,491]].forEach(([s,y])=>row(s,6,R,y));
+row(72,4,L.slice(4),894);row(76,5,L.slice(4),853);row(81,5,L.slice(4),813);row(86,5,L.slice(4),772);
+row(91,7,L.slice(2),731);row(98,9,L,690);row(107,8,L,650);
+[[115,609],[124,569],[133,528],[142,489]].forEach(([s,y])=>row(s,9,L,y));
+const lab=n=>+n>200?'W'+(n-200):String(n);
+row(151,11,T,452);row(162,11,T,414);row(173,5,TR,452);row(178,5,TR,414);row(183,9,L,452);row(192,9,L,414);
+SEATS.push({n:201,x:872,y:992,w:40,h:30,wc:1},{n:202,x:872,y:1032,w:40,h:30,wc:1});
+const ord=k=>k+(['th','st','nd','rd'][(k%100>10&&k%100<14)?0:(k%10<4?k%10:0)]);
+function seatGuide(n){const s=SEATS.find(x=>x.n===+n);if(!s)return `Chair ${lab(n)}`;
+  if(s.wc)return `Wheelchair spot ${lab(n)}: against the right side wall, next to the stage`;
+  if(n<=150){const right=n<=71,blk=SEATS.filter(x=>!x.wc&&(right?x.n<=71:(x.n>=72&&x.n<=150)));
+    const ys=[...new Set(blk.map(x=>x.y))].sort((a,b)=>b-a),r=ys.indexOf(s.y)+1;
+    const rs=blk.filter(x=>x.y===s.y).sort((a,b)=>right?a.x-b.x:b.x-a.x),k=rs.indexOf(s)+1;
+    return `Chair ${n}: ${right?'Right':'Left'} side · ${ord(r)} row from the stage · ${ord(k)} chair in from the floor-seating side`}
+  const grp=n<=172?'centre':n<=182?'right':'left',inG=SEATS.filter(x=>(grp==='centre'?(x.n>=151&&x.n<=172):grp==='right'?(x.n>=173&&x.n<=182):(x.n>=183&&x.n<=200))&&x.y===s.y).sort((a,b)=>a.x-b.x);
+  return `Chair ${n}: Back hall, ${grp} · ${s.y===452?'front row (nearer the floor seating)':'back row'} · ${ord(inG.indexOf(s)+1)} chair from the left on the map`}
+function miniMap(nums){const on=new Set(nums.map(Number));
+  return `<svg viewBox="10 392 940 748" role="img" aria-label="Hall map with this party's chairs highlighted">
+<g fill="none" stroke="var(--wall)" stroke-width="5" stroke-linejoin="round"><path d="M14 396V468H290M363 468H668M745 468H944V396"/><path d="M57 470V795H158V950L192 1052H375V1133H785"/><path d="M898 470V1133"/></g>
+<rect x="363" y="472" width="305" height="478" fill="var(--gold)" opacity=".45"/><text x="515" y="715" text-anchor="middle" style="font:800 22px 'Fredoka',sans-serif" fill="var(--mute)">FLOOR</text>
+<rect x="377" y="1022" width="366" height="106" fill="var(--gold)" opacity=".7"/><text x="560" y="1082" text-anchor="middle" style="font:800 22px 'Fredoka',sans-serif" fill="#2a1230">STAGE</text>
+${SEATS.map(s=>{const w=s.w||22,h=s.h||19,me=on.has(s.n);return `<g class="s${me?' me':''}"><rect x="${s.x-w/2}" y="${s.y-h/2}" width="${w}" height="${h}" rx="3"/>${me||s.wc?`<text x="${s.x}" y="${s.y+3.5}">${lab(s.n)}</text>`:''}</g>`}).join('')}
+${nums.map(n=>{const s=SEATS.find(x=>x.n===+n);return s?`<circle cx="${s.x}" cy="${s.y}" r="26" fill="none" stroke="var(--mag)" stroke-width="4"/>`:''}).join('')}</svg>`}
+
+/* ---- state ---- */
+let fs=null,auth=null,role=null,myName='',email='',unsubs=[],ready=false,started=false,joining=false;
+let orders=new Map(),checkins=new Map(),idx=new Map(),cfgPin='',checkers=new Map(),current=null,mode='num';
+const isAdmin=()=>role==='admin';
+const canPay=()=>role==='admin'||role==='volunteer';
+
+function ticketsOf(o){const out=[];
+  for(const k of ['chair','adult','kid']){const cnt=k==='chair'?(o.chairs||[]).length:(+(k==='adult'?o.adults:o.kids)||0);const nums=o.tickets?.[k]||[];
+    for(let i=0;i<Math.max(cnt,nums.length);i++){const num=nums[i];const has=num!=null&&num!=='';
+      out.push({type:k,num:has?String(num).toUpperCase():null,key:has?`${k}-${String(num).toUpperCase()}`:`${o.id}-${k}-${i+1}`,o})}}
+  return out}
+function buildIndex(){idx=new Map();for(const o of orders.values())for(const t of ticketsOf(o)){const ex=idx.get(t.key);if(!ex||(ex.o.status==='cancelled'&&o.status!=='cancelled'))idx.set(t.key,t)}}
+const ci=t=>checkins.get(t.key)||{};
+
+/* ---- lookup ---- */
+function findTicket(v){const V=v.trim().toUpperCase().replace(/\s+/g,'');if(!V)return null;
+  const n=parseInt(V,10),guess=/W$/.test(V)||n<=250?'chair':n<=500?'adult':'kid';
+  return idx.get(`${guess}-${V}`)||['chair','adult','kid'].map(k=>idx.get(`${k}-${V}`)).find(Boolean)||null}
+function search(){const v=$('#q').value.trim();if(!v){$('#res').innerHTML='';current=null;return}
+  if(mode==='num'||/^\d+w?$/i.test(v)){const t=findTicket(v);
+    if(!t){current=null;$('#res').innerHTML=`<div class="panel"><div class="banner bad">Ticket ${esc(v.toUpperCase())} not found</div><p style="margin:0">Check the number on the ticket (Chair 1–250, Adult 251–500, Kid 501–600, wheelchair 251W / 252W), or switch to <b>Buyer name</b> to search by name. If it still isn't found, send the guest to an organizer.</p></div>`;return}
+    current={id:t.o.id,hi:t.key,was:ci(t).in?{...ci(t)}:null};renderParty();return}
+  const q=v.toLowerCase(),hits=[...orders.values()].filter(o=>(o.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.status==='cancelled')-(b.status==='cancelled')||(a.name||'').localeCompare(b.name||'')).slice(0,25);
+  current=null;$('#res').innerHTML=`<div class="panel list"><h3 style="font-size:18px;margin-bottom:8px">${hits.length?`${hits.length} match${hits.length>1?'es':''}`:'No buyer by that name'}</h3>`+
+    hits.map(o=>{const ts=ticketsOf(o),inn=ts.filter(t=>ci(t).in).length;return `<button type="button" class="pick" data-o="${esc(o.id)}"><span><b>${esc(o.name)}</b><br><span class="muted">${esc(o.tix||'')}</span></span><span class="muted">${o.status==='cancelled'?'Cancelled':`${inn}/${ts.length} in`}</span></button>`}).join('')+'</div>'}
+
+/* ---- party card ---- */
+function renderParty(){if(!current)return;const o=orders.get(current.id);if(!o){$('#res').innerHTML='';return}
+  const ts=ticketsOf(o),cx=o.status==='cancelled',hi=ts.find(t=>t.key===current.hi);
+  const list=hi?[hi,...ts.filter(t=>t!==hi)]:ts;
+  const inN=ts.filter(t=>ci(t).in).length,vegGiven=ts.filter(t=>ci(t).food==='veg').length,regGiven=ts.filter(t=>ci(t).food==='regular').length,veg=+o.veg||0;
+  const parts=[(o.chairs||[]).length&&`${(o.chairs||[]).length} chair`,+o.adults&&`${o.adults} adult`,+o.kids&&`${o.kids} kid`].filter(Boolean).join(' · ');
+  let ban='';
+  if(cx)ban+=`<div class="banner bad">CANCELLED — this ticket is not valid. Send the guest to an organizer.</div>`;
+  else if(hi&&idx.get(hi.key)?.o.id!==o.id)ban+=`<div class="banner bad">This ticket number belongs to another order. Send the guest to an organizer.</div>`;
+  if(!cx&&o.method==='Unpaid')ban+=`<div class="banner warn">UNPAID HOLD — collect ${money(o.total)} cash before giving food.${canPay()?'':' Then tell an organizer so they can mark it paid.'}</div>`;
+  if(!cx&&hi&&current.was)ban+=`<div class="banner warn">Ticket ${esc(hi.num||'')} was already checked in at ${tm(current.was.inAt)}${current.was.by?' by '+esc(current.was.by):''}. Check it isn’t a copy.</div>`;
+  else if(!cx&&inN===ts.length&&ts.length)ban+=`<div class="banner good">Whole party is checked in.</div>`;
+  const chairs=o.chairs||[];
+  const guide=chairs.length?`<div class="guide"><b>Seating</b><ul>${chairs.map(n=>`<li>${esc(seatGuide(n))}</li>`).join('')}</ul>${(+o.adults||+o.kids)?`<p class="muted" style="margin:6px 0 0">Adult and kid tickets in this party sit in the floor seating (open seating).</p>`:''}<div class="mini">${miniMap(chairs)}</div></div>`
+    :`<div class="guide"><b>Seating</b><ul><li>Floor seating (open seating, centre of the hall)</li></ul></div>`;
+  $('#res').innerHTML=`<article class="panel party" style="border-color:${cx?'var(--mag)':'var(--line)'}">${ban}
+    <div class="ph"><h2>${esc(o.name)}</h2><span class="meta">${esc(o.id)} · party of ${ts.length}: ${esc(parts)}</span></div>
+    ${guide}
+    <div class="vegline"><span>Food:</span>${veg?`<span class="pill veg">${veg} veg requested</span>`:`<span class="pill no">No veg requested</span>`}<span class="muted">Given so far: ${regGiven} regular · ${vegGiven} veg · ${inN}/${ts.length} arrived</span></div>
+    ${canPay()&&!cx&&o.method==='Unpaid'?`<button type="button" class="go allbtn" data-pay="${esc(o.id)}" style="background:var(--ok);border-color:var(--ok);box-shadow:none">Cash collected — mark paid (${money(o.total)})</button>`:''}
+    <div class="tl">${list.map(t=>{const c=ci(t),ty=TYPES[t.type];return `<div class="tk${t===hi?' hi':''}" data-k="${esc(t.key)}">
+      <i class="tg" style="background:${ty.c}"></i><div class="tb"><div class="tn"><b>${esc(t.num?ty.l+' '+t.num:ty.l+' ticket')}</b><small>${c.in?`Arrived ${tm(c.inAt)}${c.by?' · '+esc(c.by):''}`:'Not arrived'}${t===hi?' · scanned ticket':''}</small></div>
+      <div class="ctl"><label class="arr${c.in?' on':''}"><input type="checkbox" data-act="in" ${c.in?'checked':''} ${cx?'disabled':''}>Arrived</label>
+        <div class="food"><span>Food</span>${['','regular','veg'].map(f=>`<button type="button" data-act="food" data-f="${f}" aria-pressed="${(c.food||'')===f}" ${cx?'disabled':''}>${f===''?'None':f==='veg'?'Veg':'Regular'}</button>`).join('')}</div></div></div></div>`}).join('')}</div>
+    ${!cx&&inN<ts.length&&ts.length>1?`<button type="button" class="allbtn" data-all="1">Mark whole party arrived (${ts.length-inN} left)</button>`:''}
+  </article>`}
+
+async function save(t,patch){const cur=ci(t),now=Date.now();
+  const next={order:t.o.id,type:t.type,num:t.num||'',in:!!cur.in,food:cur.food||'',inAt:cur.inAt||null,foodAt:cur.foodAt||null,...patch,by:myName,at:now};
+  if(next.food&&!next.in)next.in=true;
+  if(next.in&&!next.inAt)next.inAt=now;if(!next.in){next.inAt=null;next.food=''}
+  if(patch.food!==undefined)next.foodAt=patch.food?now:null;
+  checkins.set(t.key,next);renderParty();   // show at once; the live listener confirms
+  try{await setDoc(doc(fs,'checkins',t.key),next)}catch(e){$('#note').textContent='Could not save that check-in ('+(e.code||e.message)+'). Check the connection and try again.'}}
+$('#res').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-o]');if(p){current={id:p.dataset.o,hi:null};renderParty();return}
+  const pay=e.target.closest('[data-pay]');if(pay){pay.disabled=true;try{await updateDoc(doc(fs,'orders',pay.dataset.pay),{method:'Cash',paidAt:Date.now(),paidByName:myName})}catch(x){$('#note').textContent='Could not mark paid: '+(x.code||x.message)}return}
+  const o=current&&orders.get(current.id);if(!o)return;const ts=ticketsOf(o);
+  if(e.target.closest('[data-all]')){for(const t of ts)if(!ci(t).in)await save(t,{in:true});return}
+  const row=e.target.closest('.tk');if(!row)return;const t=ts.find(x=>x.key===row.dataset.k);if(!t)return;
+  const fb=e.target.closest('[data-act="food"]');if(fb){await save(t,{food:fb.dataset.f});return}});
+$('#res').addEventListener('change',async e=>{const cb=e.target.closest('[data-act="in"]');if(!cb)return;const o=current&&orders.get(current.id);if(!o)return;
+  const t=ticketsOf(o).find(x=>x.key===cb.closest('.tk').dataset.k);if(t)await save(t,{in:cb.checked})});
+
+$('#find').addEventListener('submit',e=>{e.preventDefault();search();$('#q').select()});
+$('#addw').addEventListener('click',()=>{const q=$('#q');if(!/w$/i.test(q.value))q.value=q.value.replace(/\D/g,'')+'W';q.focus()});
+$('.mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;
+  document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const q=$('#q');q.setAttribute('inputmode',mode==='num'?'numeric':'text');q.placeholder=mode==='num'?'e.g. 102':'e.g. Patel';$('#qlab').textContent=mode==='num'?'Ticket number':'Buyer name';$('#addw').hidden=mode!=='num';q.value='';q.focus()});
+
+function renderRecent(){const r=[...checkins.values()].filter(c=>c.in).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
+  $('#recent').innerHTML=r.length?r.map(c=>{const o=orders.get(c.order);return `<div><span><b>${esc(c.num?TYPES[c.type]?.l+' '+c.num:TYPES[c.type]?.l||'')}</b> · ${esc(o?.name||'')}</span><span class="muted">${c.food?`<span class="pill ${c.food==='veg'?'veg':'reg'}">${c.food==='veg'?'Veg':'Regular'}</span> `:''}${tm(c.at)}${c.by?' · '+esc(c.by):''}</span></div>`}).join(''):'<p class="muted">No one checked in yet.</p>'}
+
+/* ---- live dashboard (organizers) ---- */
+function renderLive(){if(!isAdmin())return;
+  const act=[...orders.values()].filter(o=>o.status!=='cancelled'),all=act.flatMap(ticketsOf);
+  const inn=all.filter(t=>ci(t).in),reg=all.filter(t=>ci(t).food==='regular').length,veg=all.filter(t=>ci(t).food==='veg').length;
+  const vegReq=act.reduce((s,o)=>s+(+o.veg||0),0),total=all.length,food=reg+veg,pend=inn.length-food;
+  const last15=[...checkins.values()].filter(c=>c.in&&c.inAt&&Date.now()-c.inAt<15*60000).length;
+  const k=(v,l,cls='')=>`<div class="kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  $('#kpis').innerHTML=`<div class="kpi main"><b>${inn.length} <small style="font-size:.5em">/ ${total}</small></b><span>guests checked in · ${total?Math.round(inn.length/total*100):0}%</span><div class="bar"><i style="width:${total?inn.length/total*100:0}%"></i></div></div>`+
+    k(total-inn.length,'still to arrive')+k(last15,'arrived in last 15 min')+k(food,'meals handed out')+k(pend,'arrived, no food yet')+k(Math.max(0,vegReq-veg),'veg meals still owed')+k(Math.max(0,total-vegReq-reg),'regular meals still owed');
+  $('#bytype').innerHTML=Object.entries(TYPES).map(([t,ty])=>{const tot=all.filter(x=>x.type===t).length,n=inn.filter(x=>x.type===t).length;
+    return `<div class="rw"><span>${ty.l}</span><span class="tr"><i style="width:${tot?n/tot*100:0}%;background:${ty.c}"></i></span><span class="n">${n} / ${tot}</span></div>`}).join('');
+  $('#foodrows').innerHTML=[['Regular',reg,total-vegReq,'var(--gold)'],['Veg',veg,vegReq,'#2f8a4a']].map(([l,n,tot,c])=>`<div class="rw"><span>${l}</span><span class="tr"><i style="width:${tot?Math.min(100,n/tot*100):0}%;background:${c}"></i></span><span class="n">${n} / ${tot} given</span></div>`).join('');
+  $('#foodnote').textContent=`Planned from sales: ${total-vegReq} regular + ${vegReq} veg = ${total} meals. Still to hand out: ${Math.max(0,total-vegReq-reg)} regular, ${Math.max(0,vegReq-veg)} veg.`;
+  const unp=act.filter(o=>o.method==='Unpaid');
+  $('#unpaid tbody').innerHTML=unp.length?unp.map(o=>{const ts=ticketsOf(o),n=ts.filter(t=>ci(t).in).length;return `<tr><td>${esc(o.name)}</td><td>${esc(o.phone||'')}</td><td class="n">${money(o.total)}</td><td>${n}/${ts.length}</td></tr>`}).join(''):'<tr><td colspan="4" class="muted">None.</td></tr>';
+  const nq=$('#nq').value.trim().toLowerCase();
+  const ny=act.map(o=>({o,left:ticketsOf(o).filter(t=>!ci(t).in)})).filter(x=>x.left.length&&(!nq||(x.o.name||'').toLowerCase().includes(nq)||(x.o.tix||'').toLowerCase().includes(nq))).sort((a,b)=>(a.o.name||'').localeCompare(b.o.name||''));
+  $('#notyet tbody').innerHTML=ny.length?ny.slice(0,300).map(({o,left})=>`<tr><td>${esc(o.name)}${o.method==='Unpaid'?' <span class="pill reg">unpaid</span>':''}</td><td>${esc(o.phone||'')}</td><td class="n">${left.length}</td><td>${esc(left.map(t=>t.num?TYPES[t.type].l+' '+t.num:TYPES[t.type].l).join(', '))}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Everyone is here.</td></tr>';
+  $('#chk').textContent=`${checkers.size} checker${checkers.size===1?'':'s'} signed in${checkers.size?': '+[...checkers.values()].map(c=>c.name).join(', '):''}.`;
+  if(document.activeElement!==$('#pin'))$('#pin').value=cfgPin;
+  $('#upd').textContent='Live · updated '+new Date().toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit',second:'2-digit'})}
+$('#nq').addEventListener('input',renderLive);
+$('#savepin').addEventListener('click',async()=>{const p=$('#pin').value.trim();const m=$('#perr');
+  if(!/^\d{4,8}$/.test(p)){m.style.color='';m.textContent='Use 4 to 8 digits.';return}
+  try{await setDoc(doc(fs,'config','checkin'),{pin:p,at:Date.now()});m.style.color='var(--ok)';m.textContent='Saved. Share this code with the checkers.'}catch(x){m.style.color='';m.textContent='Could not save ('+(x.code||x.message)+').'}});
+$('#rmall').addEventListener('click',async e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove all checkers';setTimeout(()=>{b.dataset.armed='';b.textContent='Remove all checkers'},4000);return}
+  b.disabled=true;try{for(const id of checkers.keys())await deleteDoc(doc(fs,'checkers',id));$('#perr').style.color='var(--ok)';$('#perr').textContent='All checkers removed. They need the event code to come back in.'}catch(x){$('#perr').textContent='Could not remove ('+(x.code||x.message)+').'}b.disabled=false;b.textContent='Remove all checkers';b.dataset.armed=''});
+
+function renderAll(){buildIndex();renderParty();renderRecent();renderLive()}
+
+/* ---- routing ---- */
+function route(){let v=location.hash.slice(1)==='live'&&isAdmin()?'live':'check';
+  if(!started){return}
+  $('#v-check').hidden=v!=='check';$('#v-live').hidden=v!=='live';
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);
+
+/* ---- connect ---- */
+const app=initializeApp(firebaseConfig);auth=getAuth(app);fs=getFirestore(app);
+const ADMINS=(ADMIN_EMAILS||[]).map(x=>x.toLowerCase());
+function stopAll(){unsubs.forEach(u=>u());unsubs=[];started=false;ready=false;orders=new Map();checkins=new Map();checkers=new Map();current=null}
+function gate(msg){stopAll();$('#gate').hidden=false;$('#v-check').hidden=true;$('#v-live').hidden=true;$('#nav').hidden=true;$('#note').textContent='';if(msg)$('#gmsg').textContent=msg}
+function who(){$('#who').innerHTML=`<span>${esc(role==='checker'?myName+' (checker)':email)}</span><button type="button" id="out">${role==='checker'?'Leave':'Sign out'}</button>`;$('#out').onclick=()=>{signOut(auth)}}
+function start(){if(started)return;started=true;$('#gate').hidden=true;$('#nav').hidden=!isAdmin();who();route();
+  $('#note').textContent='Loading tickets…';
+  const timer=setTimeout(()=>{if(!ready)$('#note').textContent='Can’t reach the ticket database yet — check the Wi-Fi or data connection.'},10000);
+  const fail=e=>{clearTimeout(timer);if(e.code==='permission-denied'){if(role==='checker'){signOut(auth);gate('Your check-in access was removed or the code changed. Enter the current event code to continue.')}else{gate();$('#gmsg').textContent='This Google account can’t open check-in. Use an organizer or approved volunteer account, or enter the event code as a checker.'}}
+    else $('#note').textContent='Lost connection ('+e.code+'). Reload the page to reconnect.'};
+  unsubs.push(onSnapshot(collection(fs,'orders'),s=>{orders=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){ready=true;clearTimeout(timer);$('#note').textContent=''}renderAll()},fail));
+  unsubs.push(onSnapshot(collection(fs,'checkins'),s=>{checkins=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},fail));
+  if(isAdmin()){unsubs.push(onSnapshot(doc(fs,'config','checkin'),s=>{cfgPin=s.exists()?(s.data().pin||''):'';renderLive()},()=>{}));
+    unsubs.push(onSnapshot(collection(fs,'checkers'),s=>{checkers=new Map(s.docs.map(d=>[d.id,d.data()]));renderLive()},()=>{}));
+    setInterval(renderLive,30000)}
+  setTimeout(()=>$('#q').focus(),300)}
+
+$('#g-google').addEventListener('click',async()=>{$('#g-err').textContent='';const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await signInWithPopup(auth,pr)}catch(e){$('#g-err').textContent=e.code==='auth/popup-blocked'?'Allow pop-ups for this site, then try again.':'Sign-in failed ('+(e.code||e.message)+').'}});
+$('#g-go').addEventListener('click',async()=>{const name=$('#g-name').value.trim(),pin=$('#g-pin').value.trim(),err=$('#g-err');err.textContent='';
+  if(!name){err.textContent='Type your name.';$('#g-name').focus();return}if(!pin){err.textContent='Type the event code.';$('#g-pin').focus();return}
+  const b=$('#g-go');b.disabled=true;b.textContent='Checking…';joining=true;
+  try{let u=auth.currentUser;if(!u||!u.isAnonymous){if(u)await signOut(auth);u=(await signInAnonymously(auth)).user}
+    await setDoc(doc(fs,'checkers',u.uid),{name,pin,at:Date.now()});
+    role='checker';myName=name;try{localStorage.setItem('ciName',name)}catch(e){}start()}
+  catch(e){err.textContent=e.code==='permission-denied'?'That event code isn’t right. Check it with the organizer.':e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation'?'Check-in sign-in isn’t switched on yet. Ask the organizer to turn on Anonymous sign-in in Firebase.':'Could not start ('+(e.code||e.message)+').'}
+  joining=false;b.disabled=false;b.textContent='Start checking in'});
+$('#g-pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#g-go').click()});
+try{$('#g-name').value=localStorage.getItem('ciName')||''}catch(e){}
+
+onAuthStateChanged(auth,async u=>{if(joining)return;stopAll();
+  if(!u){role=null;$('#who').innerHTML='';gate('Enter your name and the event code from the organizer to start checking in guests.');return}
+  if(u.isAnonymous){let d=null;try{d=await getDoc(doc(fs,'checkers',u.uid))}catch(e){}
+    if(d&&d.exists()){role='checker';myName=d.data().name||'Checker';start()}else{role=null;gate()}return}
+  email=(u.email||'').toLowerCase();role=ADMINS.includes(email)?'admin':'volunteer';myName=u.displayName||email;start()});
+}
+</script>
+</body>
+</html>
