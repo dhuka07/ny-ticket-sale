@@ -67,6 +67,7 @@ svg .s.sel rect{fill:var(--yel);stroke:#b88600}svg .s.sel text{fill:#2a1230}
 svg .s.sold rect{fill:var(--plumbg);stroke:var(--plumbg)}svg .s.sold text{fill:#fff}
 svg .s.blk rect{fill:url(#hatch);stroke:var(--mute)}
 svg .s.hit rect{stroke:var(--mag);stroke-width:3.5}
+svg .s.wc rect{stroke:var(--sky);stroke-width:2.4}.sb.wc{border-color:var(--sky);border-width:2.5px}
 label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
 input,select{width:100%;font:16px "Montserrat",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
@@ -251,7 +252,7 @@ import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
-const CHAIRS=200, DEF={adultCap:250,kidCap:100};
+const CHAIRS=202, DEF={adultCap:250,kidCap:100};
 
 /* ---- seat coordinates traced from the DMJK layout ---- */
 const SEATS=[];const row=(s,c,xs,y)=>{for(let i=0;i<c;i++)SEATS.push({n:s+i,x:xs[i],y})};
@@ -261,11 +262,13 @@ row(43,5,R.slice(1),657);[[48,617],[54,576],[60,534],[66,491]].forEach(([s,y])=>
 row(72,4,L.slice(4),894);row(76,5,L.slice(4),853);row(81,5,L.slice(4),813);row(86,5,L.slice(4),772);
 row(91,7,L.slice(2),731);row(98,9,L,690);row(107,8,L,650);
 [[115,609],[124,569],[133,528],[142,489]].forEach(([s,y])=>row(s,9,L,y));
+const lab=n=>+n>200?'W'+(n-200):String(n);   // 201→W1, 202→W2 (wheelchair spots)
 row(151,11,T,452);row(162,11,T,414);row(173,5,TR,452);row(178,5,TR,414);row(183,9,L,452);row(192,9,L,414);
+SEATS.push({n:201,x:872,y:992,w:40,h:30,wc:1},{n:202,x:872,y:1032,w:40,h:30,wc:1});
 
-const BLOCKS={right:[{t:'Right side',xs:R,a:1,b:71,stage:1}],left:[{t:'Left side',xs:L,a:72,b:150,stage:1}],
+const BLOCKS={right:[{t:'Right side',xs:R,a:1,b:71,stage:1},{t:'♿ Wheelchair spots (right side wall, by the stage)',xs:[872],a:201,b:202,wc:1}],left:[{t:'Left side',xs:L,a:72,b:150,stage:1}],
  back:[{t:'Back left',xs:L,a:183,b:200},{t:'Back centre',xs:T,a:151,b:172},{t:'Back right',xs:TR,a:173,b:182}]};
-const secOf=n=>n<=71?'right':n<=150?'left':'back';
+const secOf=n=>(n<=71||n>200)?'right':n<=150?'left':'back';
 const phone=matchMedia('(max-width:700px)');let sect='all';
 /* zoom */
 let zoom=1;const mb=()=>$('#mapbox');
@@ -276,8 +279,8 @@ function setZoom(z,cx,cy){const box=mb(),svg=$('#map');if(!box||!svg)return;z=Ma
   box.scrollLeft=fx*box.scrollWidth-cx;box.scrollTop=fy*box.scrollHeight-cy}
 function buildGrids(){if(sect==='all'){$('#grids').innerHTML='<p class="muted" style="margin:0">This is the whole hall. Tap Right, Left or Back above for bigger chair buttons, tap an area of the map to jump there, or zoom in to pick chairs right on the map.</p>';return}
  $('#grids').innerHTML=BLOCKS[sect].map(bk=>{const ss=SEATS.filter(s=>s.n>=bk.a&&s.n<=bk.b);const ys=[...new Set(ss.map(s=>s.y))].sort((p,q)=>p-q);
-  return `<div class="blk-t">${bk.t}<span>${bk.a}–${bk.b}</span></div><div class="sg" style="grid-template-columns:repeat(${bk.xs.length},minmax(0,1fr))">`+
-  ss.map(s=>`<button type="button" class="sb" data-n="${s.n}" id="b${s.n}" style="grid-column:${bk.xs.indexOf(s.x)+1};grid-row:${ys.indexOf(s.y)+1}">${s.n}</button>`).join('')+'</div>'+(bk.stage?'<div class="stage-h">Stage end ↓</div>':'')}).join('')+(sect==='back'?'<div class="stage-h">Floor seating &amp; stage this way ↓</div>':'')}
+  return `<div class="blk-t">${bk.t}<span>${lab(bk.a)}–${lab(bk.b)}</span></div><div class="sg" style="grid-template-columns:repeat(${bk.xs.length},minmax(0,1fr))">`+
+  ss.map(s=>`<button type="button" class="sb${s.wc?' wc':''}" data-n="${s.n}" id="b${s.n}" style="grid-column:${bk.xs.indexOf(s.x)+1};grid-row:${ys.indexOf(s.y)+1}">${lab(s.n)}</button>`).join('')+'</div>'+(bk.stage?'<div class="stage-h">Stage end ↓</div>':'')}).join('')+(sect==='back'?'<div class="stage-h">Floor seating &amp; stage this way ↓</div>':'')}
 function setSect(v,hit){sect=v;$('#sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===v));
  document.querySelector('.mapbox').classList.toggle('show',v==='all');$('#zoom').classList.toggle('show',v==='all');setZoom(1);buildGrids();renderMap();
  if(hit){const b=document.getElementById('b'+hit);if(b){b.classList.add('hit');b.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>b.classList.remove('hit'),1800)}}}
@@ -291,7 +294,8 @@ map.innerHTML=`<defs><pattern id="hatch" width="5" height="5" patternUnits="user
 <rect x="377" y="1022" width="366" height="106" fill="var(--gold)"/>
 <text x="560" y="1082" text-anchor="middle" style="font:800 20px 'Fredoka',sans-serif" fill="#2a1230">STAGE</text>
 ${[[282,663],[668,663],[750,663],[282,945],[661,1022],[364,663]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--gold)"/>`).join('')}
-${SEATS.map(s=>`<g class="s" data-n="${s.n}" id="s${s.n}" tabindex="0" role="button" aria-label="Chair ${s.n}"><rect x="${s.x-11}" y="${s.y-9.5}" width="22" height="19" rx="2"/><text x="${s.x}" y="${s.y+3.5}">${s.n}</text></g>`).join('')}`;
+<text x="844" y="1016" text-anchor="end" style="font:700 12px 'Montserrat',sans-serif" fill="var(--sky)">♿ Wheelchair</text>
+${SEATS.map(s=>{const w=s.w||22,h=s.h||19;return `<g class="s${s.wc?' wc':''}" data-n="${s.n}" id="s${s.n}" tabindex="0" role="button" aria-label="${s.wc?'Wheelchair spot':'Chair'} ${lab(s.n)}"><rect x="${s.x-w/2}" y="${s.y-h/2}" width="${w}" height="${h}" rx="${s.wc?5:2}"/><text x="${s.x}" y="${s.y+(s.wc?4.5:3.5)}"${s.wc?' style="font-size:13px"':''}>${lab(s.n)}</text></g>`}).join('')}`;
 
 /* ---- state ---- */
 let savingId=null,fs=null,me=null,meName='',canWrite=false,isAdmin=false,ready=false,unsubs=[];
@@ -307,15 +311,13 @@ function totals(){let a=0,k=0,rev=0,unpaid=0;for(const o of active()){a+=+o.adul
 
 function renderStats(){const t=totals();
   const tile=(lab,v,max,col,stub)=>`<div class="st"><div class="m"><b>${v}<small style="font-size:.55em;color:var(--mute)"> / ${max}</small></b><span>${lab} · ${Math.max(0,max-v)} left</span><div class="bar"><i style="width:${Math.min(100,max?v/max*100:0)}%;background:${col}"></i></div></div><div class="stub" style="background:${col}">${stub}</div></div>`;
-  // $('#stats').innerHTML=tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
-  // `<div class="st"><div class="m"><b>${money(t.rev)}</b><span>Cash collected${t.unpaid?` · ${money(t.unpaid)} on hold`:''}</span></div><div class="stub" style="background:var(--mag)">CASH</div></div>`}
   $('#stats').innerHTML=`<div style="grid-column:1/-1;font:700 22px 'Fredoka',sans-serif;color:var(--plumbg)">${t.a+t.k+t.c} ticket${t.a+t.k+t.c===1?'':'s'} sold</div>`+tile('Chairs sold',t.c,CHAIRS-t.b,'var(--plumbg)','CHAIR')+tile('Adult floor',t.a,cap('adultCap'),'var(--gold)','ADULT')+tile('Kid floor',t.k,cap('kidCap'),'var(--sky)','KID')+
   `<div class="st"><div class="m"><b>${money(t.rev)}</b><span>Cash collected${t.unpaid?` · ${money(t.unpaid)} on hold`:''}</span></div><div class="stub" style="background:var(--mag)">CASH</div></div>`}
-   
+
 function renderMap(){for(const s of SEATS){const g=document.getElementById('s'+s.n),v=seats.get(String(s.n));
   g.classList.toggle('sold',!!v?.order);g.classList.toggle('blk',!v?.order&&!!v?.blocked);g.classList.toggle('sel',sel.has(s.n));
-  g.setAttribute('aria-label',`Chair ${s.n}, ${v?.order?'sold':v?.blocked?'held':sel.has(s.n)?'selected':'available'}`);
-  const b=document.getElementById('b'+s.n);if(b){b.className='sb'+(v?.order?' sold':!v?.order&&v?.blocked?' blk':'')+(sel.has(s.n)?' sel':'');b.setAttribute('aria-label',g.getAttribute('aria-label'))}}}
+  g.setAttribute('aria-label',`${s.wc?'Wheelchair spot':'Chair'} ${lab(s.n)}, ${v?.order?'sold':v?.blocked?'held':sel.has(s.n)?'selected':'available'}`);
+  const b=document.getElementById('b'+s.n);if(b){b.className='sb'+(s.wc?' wc':'')+(v?.order?' sold':!v?.order&&v?.blocked?' blk':'')+(sel.has(s.n)?' sel':'');b.setAttribute('aria-label',g.getAttribute('aria-label'))}}}
 
 function quote(){const a=+$('#f-ad').value||0,k=+$('#f-kd').value||0,c=+$('#f-ch').value||0;
   const list=a*price('adult')+k*price('kid')+c*price('chair');
@@ -328,7 +330,7 @@ function renderSum(){const q=quote();try{renderTix()}catch(e){}
   $('#pickt').textContent=`Pick ${q.c} chair${q.c===1?'':'s'}`;
   $('#pickc').textContent=`${sel.size} of ${q.c} picked`;$('#pickc').style.color=sel.size===q.c?'var(--ok)':'var(--mag)';
   for(const k of ['chair','adult','kid']){const el=$('#pr-'+k),set=hasPrice(k);el.textContent=set?money(price(k))+' each':'Price not set — add it in Settings';el.classList.toggle('miss',!set)}
-  $('#chips').innerHTML=sel.size?[...sel].sort((x,y)=>x-y).map(n=>`<button type="button" class="chip" data-un="${n}" aria-label="Remove chair ${n}">${n} ×</button>`).join(''):'Tap chairs below to pick them.';
+  $('#chips').innerHTML=sel.size?[...sel].sort((x,y)=>x-y).map(n=>`<button type="button" class="chip" data-un="${n}" aria-label="Remove chair ${lab(n)}">${lab(n)} ×</button>`).join(''):'Tap chairs below to pick them.';
   const line=(l,n,p)=>n?`<div><span>${n} × ${l}</span><span>${money(n*p)}</span></div>`:'';
   $('#sum').innerHTML=line('chair',q.c,price('chair'))+line('adult floor',q.a,price('adult'))+line('kid floor',q.k,price('kid'))+
    (q.adj!=null?`<div><span>Regular price</span><span class="strike">${money(q.list)}</span></div><div><span>Subsidy</span><span>−${money(Math.max(0,q.list-q.adj))}</span></div>`:'')+
@@ -346,10 +348,10 @@ function renderOrders(){{const act=active(),sm=f=>act.reduce((t,o)=>t+(+f(o)||0)
       .map(([n,l,c])=>`<span class="${c||''}"><b>${n}</b>${l}</span>`).join('')}const q=$('#q').value.trim().toLowerCase(),f=$('#fl').value;
   let list=[...orders.values()].sort((a,b)=>(b.at||0)-(a.at||0));
   if(f==='cx')list=list.filter(o=>o.status==='cancelled');else if(f==='veg')list=list.filter(o=>o.status!=='cancelled'&&o.veg>0);else if(f)list=list.filter(o=>o.status!=='cancelled'&&o.method===f);
-  if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(String).includes(q));
+  if(q)list=list.filter(o=>[o.id,o.name,o.phone,o.email,o.tix].join(' ').toLowerCase().includes(q)||(o.chairs||[]).map(n=>lab(n).toLowerCase()).includes(q));
   $('#otable tbody').innerHTML=list.map(o=>{const cx=o.status==='cancelled';
     const act=!canWrite||cx?(cx?'<span class="tag">Cancelled</span>':''):(o.method==='Unpaid'?`<button type="button" data-paid="${esc(o.id)}">Mark paid (cash)</button> `:'')+`<button type="button" data-cx="${esc(o.id)}">Cancel</button>`;
-    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tickets: ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).join(', '))||'—'}</td><td class="n">${+o.veg?`<span class="tag veg">${+o.veg} veg</span>`:'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
+    return `<tr class="${cx?'cx':''}"><td><b>${esc(o.id)}</b><br><span class="muted">${esc(fmtTime(o.at))}</span></td><td>${esc(o.name)}${o.phone?`<br><span class="muted">${esc(o.phone)}</span>`:''}${o.tix?`<br><span class="muted">Tickets: ${esc(o.tix)}</span>`:''}</td><td class="n">${+o.adults||0}</td><td class="n">${+o.kids||0}</td><td>${esc((o.chairs||[]).map(lab).join(', '))||'—'}</td><td class="n">${+o.veg?`<span class="tag veg">${+o.veg} veg</span>`:'—'}</td><td class="n">${money(o.total)}${o.subsidy?`<br><span class="tag sub" title="${esc(o.subsidy.reason)}">Subsidy</span><br><span class="muted">${esc(o.subsidy.reason)}</span>`:''}</td><td><span class="tag ${o.method==='Unpaid'?'unpaid':''}">${esc(o.method==='Unpaid'?'Unpaid':o.method)}</span></td><td>${esc(sellerName(o))}</td><td>${act}</td></tr>`}).join('');
   $('#oempty').textContent=list.length?'':orders.size?'No orders match.':'No sales yet. Recorded sales show up here for every volunteer.'}
 
 function renderAll(){renderStats();renderMap();renderSum();renderOrders()}
@@ -364,8 +366,8 @@ addEventListener('hashchange',route);route();
 function seatClick(n,fromMap){if(fromMap&&phone.matches&&sect==='all'&&zoom<2){setSect(secOf(n),n);return}
   const v=seats.get(String(n));$('#seatinfo').textContent='';
   if(blockMode){if(!canWrite||v?.order)return;const ref=doc(fs,'seats',String(n));(v?.blocked?deleteDoc(ref):setDoc(ref,{blocked:true,at:Date.now()})).catch(e=>$('#seatinfo').textContent='Could not change that chair: '+e.message);return}
-  if(v?.order){const o=orders.get(v.order);$('#seatinfo').textContent=o?`Chair ${n} — sold to ${o.name}${o.phone?' ('+o.phone+')':''}, order ${o.id}.`:`Chair ${n} is sold.`;return}
-  if(v?.blocked){$('#seatinfo').textContent=`Chair ${n} is held back. Release it in Settings → Hold mode first.`;return}
+  if(v?.order){const o=orders.get(v.order);$('#seatinfo').textContent=o?`${n>200?'Wheelchair spot':'Chair'} ${lab(n)} — sold to ${o.name}${o.phone?' ('+o.phone+')':''}, order ${o.id}.`:`Chair ${lab(n)} is sold.`;return}
+  if(v?.blocked){$('#seatinfo').textContent=`Chair ${lab(n)} is held back. Release it in Settings → Hold mode first.`;return}
   if(sel.has(n))sel.delete(n);else{const want=+$('#f-ch').value||0;if(sel.size>=want){$('#seatinfo').textContent=`All ${want} chair${want===1?' is':'s are'} picked. Remove one, or press + on Chair to add another.`;return}sel.add(n)}
   renderMap();renderSum()}
 map.addEventListener('click',e=>{const g=e.target.closest('.s');if(g)seatClick(+g.dataset.n,1)});
@@ -380,8 +382,8 @@ $('#sect').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(
 $('#cartgo').addEventListener('click',()=>{$('#checkout').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#go').focus({preventScroll:true}),400)});
 map.addEventListener('keydown',e=>{const g=e.target.closest('.s');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();seatClick(+g.dataset.n)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){sel.delete(+b.dataset.un);renderMap();renderSum()}});
-$('#f-seats').addEventListener('change',e=>{const bad=[];for(const part of e.target.value.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m){bad.push(part);continue}
-  const a=+m[1],b=+(m[2]||m[1]);for(let n=Math.min(a,b);n<=Math.max(a,b);n++){const v=seats.get(String(n));if(n<1||n>CHAIRS||v?.order||v?.blocked)bad.push(n);else if(!sel.has(n)){if(sel.size>=(+$('#f-ch').value||0)){bad.push(n+' (over the chair count)');continue}sel.add(n)}}}
+$('#f-seats').addEventListener('change',e=>{const bad=[];for(const part0 of e.target.value.split(/[,\s]+/).filter(Boolean)){const part=part0.replace(/^w(\d)$/i,(x,d)=>String(200+ +d));const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m){bad.push(part0);continue}
+  const a=+m[1],b=+(m[2]||m[1]);for(let n=Math.min(a,b);n<=Math.max(a,b);n++){const v=seats.get(String(n));if(n<1||n>CHAIRS||v?.order||v?.blocked)bad.push(lab(n));else if(!sel.has(n)){if(sel.size>=(+$('#f-ch').value||0)){bad.push(n+' (over the chair count)');continue}sel.add(n)}}}
   e.target.value='';$('#err').textContent=bad.length?'Not available: '+bad.slice(0,12).join(', '):'';renderMap();renderSum()});
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const[id,d]=b.dataset.step.split(':');const i=$('#'+id);i.value=Math.max(0,(+i.value||0)+ +d);renderSum()}));
 ['#f-ch','#f-ad','#f-kd','#f-adj'].forEach(s=>$(s).addEventListener('input',renderSum));
@@ -390,19 +392,21 @@ const tixVals={chair:[],adult:[],kid:[]};
 function usedTix(){const u=new Map();for(const o of active())for(const k in TIX)for(const n of (o.tickets?.[k]||[]))u.set(k+':'+n,o);return u}
 function renderTix(){for(const k in TIX){const t=TIX[k],n=+$(t.q).value||0,box=$('#tx-'+k);if(+box.dataset.n===n)continue;
     box.dataset.n=n;tixVals[k].length=Math.min(tixVals[k].length,n);
-    box.innerHTML=Array.from({length:n},(_,j)=>`<label>${t.l} ticket ${j+1}<input inputmode="numeric" data-k="${k}" data-j="${j}" placeholder="${t.lo}–${t.hi}" value="${esc(tixVals[k][j]||'')}" aria-label="${t.l} ticket ${j+1} number"></label>`).join('')+(n?'<div class="tmsg" role="status"></div>':'')}}
+    box.innerHTML=Array.from({length:n},(_,j)=>`<label>${t.l} ticket ${j+1}<input inputmode="${k==='chair'?'text':'numeric'}" autocapitalize="characters" data-k="${k}" data-j="${j}" placeholder="${k==='chair'?'1–250 or 251W':t.lo+'–'+t.hi}" value="${esc(tixVals[k][j]||'')}" aria-label="${t.l} ticket ${j+1} number"></label>`).join('')+(n?'<div class="tmsg" role="status"></div>':'')}}
 function checkTix(mark){const used=usedTix(),seen=new Set();let first='';
   for(const k in TIX){const t=TIX[k],n=+$(t.q).value||0,msgs=[];
     for(let j=0;j<n;j++){const raw=String(tixVals[k][j]??'').trim(),inp=document.querySelector(`#tx-${k} input[data-j="${j}"]`);let e='';
+      const wv=k==='chair'&&/^(251|252)w$/i.test(raw)?raw.toUpperCase():null;   // wheelchair tickets 251W / 252W
       if(!raw)e=mark==='all'?`Enter the number for ${t.l} ticket ${j+1}.`:'';
-      else if(!/^\d+$/.test(raw))e=`${t.l} ticket ${j+1}: numbers only.`;
-      else{const v=+raw;if(v<t.lo||v>t.hi)e=`${t.l} ticket numbers go from ${t.lo} to ${t.hi} — ${v} isn't one.`;
+      else if(wv){if(seen.has(wv))e=`Ticket ${wv} is entered twice.`;else if(used.has(k+':'+wv))e=`Ticket ${wv} was already sold to ${used.get(k+':'+wv).name}.`;seen.add(wv)}
+      else if(!/^\d+$/.test(raw))e=k==='chair'?`Chair ticket ${j+1}: use a number from 1 to 250, or 251W / 252W for a wheelchair spot.`:`${t.l} ticket ${j+1}: numbers only.`;
+      else{const v=+raw;if(v<t.lo||v>t.hi)e=`${t.l} ticket numbers go from ${t.lo} to ${t.hi}${k==='chair'?' (wheelchair spots: 251W, 252W)':''} — ${v} isn't one.`;
         else if(seen.has(v))e=`Ticket ${v} is entered twice.`;
         else if(used.has(k+':'+v))e=`Ticket ${v} was already sold to ${used.get(k+':'+v).name}.`;seen.add(v)}
       if(inp)inp.classList.toggle('bad',!!e);if(e){msgs.push(e);first=first||e}}
     const m=document.querySelector(`#tx-${k} .tmsg`);if(m)m.textContent=msgs[0]||''}
   return first}
-function tixList(){const o={};for(const k in TIX){const n=+$(TIX[k].q).value||0;o[k]=tixVals[k].slice(0,n).map(x=>+String(x).trim())}return o}
+function tixList(){const o={};for(const k in TIX){const n=+$(TIX[k].q).value||0;o[k]=tixVals[k].slice(0,n).map(x=>{const v=String(x).trim();return /^\d+$/.test(v)?+v:v.toUpperCase()})}return o}
 const tixText=t=>['chair','adult','kid'].filter(k=>t?.[k]?.length).map(k=>TIX[k].l+' '+t[k].join(', ')).join(' · ');
 document.querySelectorAll('.tixbox').forEach(b=>{b.addEventListener('input',e=>{const i=e.target.closest('input');if(!i)return;tixVals[i.dataset.k][+i.dataset.j]=i.value;checkTix('typed')});
   b.addEventListener('focusout',()=>checkTix('typed'))});
@@ -439,8 +443,8 @@ $('#sale').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
       ss.forEach((sn,i)=>{const d=sn.exists()?sn.data():null;if(d&&(d.order||d.blocked))taken.push(nums[i])});
       if(taken.length)return;
       tx.set(doc(fs,'orders',id),o);refs.forEach(r=>tx.set(r,{order:id,at:Date.now()}))});
-    if(taken.length){taken.forEach(n=>sel.delete(n));renderMap();renderSum();throw new Error(`Chair${taken.length>1?'s':''} ${taken.sort((x,y)=>x-y).join(', ')} just went to another sale. Pick again.`)}
-    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:'',`Ticket numbers: ${tixText(tixList())}`,vegN?`Veg meals: ${vegN}`:''].filter(Boolean).join('\n')+`\n${q.adj!=null?'Regular price: '+money(q.list)+' (subsidized)\n':''}Total: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
+    if(taken.length){taken.forEach(n=>sel.delete(n));renderMap();renderSum();throw new Error(`Chair${taken.length>1?'s':''} ${taken.sort((x,y)=>x-y).map(lab).join(', ')} just went to another sale. Pick again.`)}
+    const rcpt=`DMJK New Year's Eve 2027 — Order ${id}\n${name}\n`+[nums.length?`Chairs: ${nums.map(lab).join(', ')}`:'',q.a?`Adult floor: ${q.a}`:'',q.k?`Kid floor: ${q.k}`:'',`Ticket numbers: ${tixText(tixList())}`,vegN?`Veg meals: ${vegN}`:''].filter(Boolean).join('\n')+`\n${q.adj!=null?'Regular price: '+money(q.list)+' (subsidized)\n':''}Total: ${money(q.total)} (${method==='Unpaid'?'unpaid — on hold':method})\nThursday, Dec 31, 2026 · after Jamatkhana ceremonies`;
     $('#done').innerHTML=`<h3 style="font-size:20px">Sale recorded · ${esc(id)}</h3><p style="margin:6px 0;white-space:pre-line;font-size:14px">${esc(rcpt)}</p><button type="button" id="cp">Copy receipt text</button>`;
     $('#cp').onclick=()=>navigator.clipboard.writeText(rcpt).then(()=>$('#cp').textContent='Copied',()=>$('#cp').textContent='Copy blocked — select the text instead');
     $('#seatinfo').textContent='';closeAdj();sel.clear();['#f-name','#f-phone'].forEach(s=>$(s).value='');for(const k in TIX){tixVals[k]=[];$('#tx-'+k).dataset.n='-1'}$('#f-veg').checked=false;$('#vegq').hidden=true;$('#f-vegn').value=1;setSect('all');$('#f-ch').value=0;$('#f-ad').value=0;$('#f-kd').value=0;renderAll();
@@ -459,7 +463,7 @@ $('#otable').addEventListener('click',async e=>{const b=e.target.closest('[data-
 $('#otable').addEventListener('click',async e=>{const s=e.target.closest('[data-paid]');if(!s)return;s.disabled=true;
   try{await updateDoc(doc(fs,'orders',s.dataset.paid),{method:'Cash',paidAt:Date.now(),paidByName:meName})}catch(x){$('#oerr').textContent='Could not update: '+x.message}});
 $('#csv').addEventListener('click',()=>{const rows=[['Order','Time','Buyer','Phone','Adult','Kid','Chairs','Regular price','Total','Subsidy reason','Payment','Ticket numbers','Veg meals','Sold by','Status']];
-  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.adults,o.kids,(o.chairs||[]).join(' '),o.listTotal??o.total,o.total,o.subsidy?.reason||'',o.method,o.tix,o.veg||0,sellerName(o),o.status]);
+  for(const o of [...orders.values()].sort((a,b)=>a.at-b.at))rows.push([o.id,fmtTime(o.at),o.name,o.phone,o.adults,o.kids,(o.chairs||[]).map(lab).join(' '),o.listTotal??o.total,o.total,o.subsidy?.reason||'',o.method,o.tix,o.veg||0,sellerName(o),o.status]);
   const tsv=rows.map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
   navigator.clipboard.writeText(tsv).then(()=>$('#csv').textContent='Copied — paste into a sheet',()=>$('#oerr').textContent='Copy was blocked by the browser.')});
 
@@ -475,7 +479,7 @@ $('#xlsx').addEventListener('click',async()=>{const b=$('#xlsx'),msg=$('#xerr');
       ['Cash collected ($)',sum(paid,o=>o.total)],['Unpaid holds ($)',sum(held,o=>o.total)],['Unpaid hold orders',held.length],
       ['Subsidized orders',act.filter(o=>o.subsidy).length],['Total subsidy given ($)',sum(act,o=>o.subsidy?.amount||0)],[],['Veg meals requested',sum(act,o=>o.veg)]];
     const head=['Order','Time','Buyer','Phone','Chairs (qty)','Chair numbers','Adult','Kid','Regular price ($)','Total ($)','Subsidy reason','Payment','Ticket numbers','Veg meals','Sold by','Status'];
-    const rows=all.map(o=>[o.id,new Date(o.at||0),o.name||'',o.phone||'',(o.chairs||[]).length,(o.chairs||[]).join(', '),+o.adults||0,+o.kids||0,
+    const rows=all.map(o=>[o.id,new Date(o.at||0),o.name||'',o.phone||'',(o.chairs||[]).length,(o.chairs||[]).map(lab).join(', '),+o.adults||0,+o.kids||0,
       +(o.listTotal??o.total)||0,+o.total||0,o.subsidy?.reason||'',o.method==='Unpaid'?'Unpaid (hold)':(o.method||''),o.tix||'',+o.veg||0,o.byName||'',o.status==='cancelled'?'Cancelled':'Active']);
     const wb=X.utils.book_new();const s1=X.utils.aoa_to_sheet(summary);s1['!cols']=[{wch:26},{wch:22}];
     const s2=X.utils.aoa_to_sheet([head,...rows],{cellDates:true,dateNF:'yyyy-mm-dd hh:mm'});s2['!cols']=head.map((h,i)=>({wch:[12,17,22,14,8,18,6,6,10,9,24,13,26,9,16,10][i]}));
@@ -547,7 +551,7 @@ function start(){if(started)return;started=true;const g=gen;
     else showReq()};
   unsubs.push(onSnapshot(collection(fs,'orders'),s=>{orders=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ok(s);renderAll()},fail));
   unsubs.push(onSnapshot(collection(fs,'seats'),s=>{seats=new Map(s.docs.map(d=>[d.id,d.data()]));const lost=[];for(const n of [...sel]){const v=seats.get(String(n));if(v?.order||v?.blocked){sel.delete(n);if(v.order!==savingId)lost.push(n)}}
-    if(lost.length&&!s.metadata.hasPendingWrites){const t=`Chair${lost.length>1?'s':''} ${lost.join(', ')} ${lost.length>1?'were':'was'} just taken by another volunteer, so ${lost.length>1?'they were':'it was'} removed from this sale. Please pick another.`;$('#seatinfo').textContent=t;$('#err').textContent=t}renderAll()},fail));
+    if(lost.length&&!s.metadata.hasPendingWrites){const t=`Chair${lost.length>1?'s':''} ${lost.map(lab).join(', ')} ${lost.length>1?'were':'was'} just taken by another volunteer, so ${lost.length>1?'they were':'it was'} removed from this sale. Please pick another.`;$('#seatinfo').textContent=t;$('#err').textContent=t}renderAll()},fail));
   unsubs.push(onSnapshot(doc(fs,'config','main'),s=>{cfg=s.exists()?s.data():{};fillCfg();renderAll()},fail));
   if(isAdmin){unsubs.push(onSnapshot(collection(fs,'requests'),s=>{reqs=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));renderAdmin()},()=>{}));
     unsubs.push(onSnapshot(doc(fs,'config','access'),s=>{access=s.exists()?(s.data().emails||[]):[];renderAdmin()},()=>{}))}
